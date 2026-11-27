@@ -25,3 +25,5 @@ onglets.forEach((onglet) => {
 
 // Au démarrage, on rouvre le dernier onglet utilisé (ou le planning par défaut)
 afficherPage(localStorage.getItem("ongletActif") || "planning");
+
+initialiserProduits();

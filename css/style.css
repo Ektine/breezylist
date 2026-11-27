@@ -66,3 +66,61 @@ main { padding: 16px; max-width: 600px; margin: 0 auto; }
 }
 .onglet .icone { font-size: 1.4rem; }
 .onglet.active { color: var(--orange-fonce); font-weight: 600; }
+
+/* ---------- Boutons ---------- */
+button { font-family: inherit; }
+.btn-principal {
+  background: var(--orange); color: var(--blanc);
+  border: none; border-radius: 10px; padding: 10px 16px;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.btn-secondaire {
+  background: #F3F4F6; color: var(--texte);
+  border: none; border-radius: 10px; padding: 10px 16px;
+  font-size: 1rem; cursor: pointer;
+}
+.btn-danger {
+  background: none; color: #DC2626; border: none;
+  padding: 10px 0; font-size: 1rem; cursor: pointer;
+  margin-right: auto; /* pousse le bouton à gauche */
+}
+
+/* ---------- Page Produits ---------- */
+.barre-outils { display: flex; gap: 8px; margin-bottom: 8px; }
+.barre-outils input {
+  flex: 1; padding: 10px 12px; font-size: 1rem;
+  border: 1px solid #D1D5DB; border-radius: 10px;
+}
+.legende { font-size: 0.8rem; color: var(--gris); margin-bottom: 8px; }
+
+.rayon {
+  margin: 20px 0 8px; font-size: 1rem; color: var(--orange-fonce);
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+.sous-rayon { margin: 12px 0 6px; font-size: 0.9rem; color: var(--gris); }
+
+.ligne-produit {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  text-align: left; background: var(--blanc); color: var(--texte);
+  border: 1px solid #E5E7EB; border-radius: 10px;
+  padding: 12px; margin-bottom: 6px; font-size: 1rem; cursor: pointer;
+}
+.ligne-produit small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--gris); }
+.badges { font-size: 1.1rem; }
+
+/* ---------- Fenêtre de formulaire ---------- */
+dialog {
+  border: none; border-radius: 16px; padding: 20px;
+  width: min(92vw, 420px); margin: auto;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+dialog h2 { margin-bottom: 16px; font-size: 1.2rem; }
+dialog label { display: block; margin-bottom: 12px; font-size: 0.9rem; font-weight: 600; }
+dialog input:not([type="checkbox"]), dialog select {
+  display: block; width: 100%; margin-top: 4px; padding: 10px;
+  border: 1px solid #D1D5DB; border-radius: 10px;
+  font-size: 1rem; font-weight: normal;
+}
+dialog label.case { display: flex; align-items: center; gap: 8px; font-weight: normal; }
+dialog label.case input { width: 20px; height: 20px; accent-color: var(--orange); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
