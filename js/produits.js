@@ -8,18 +8,6 @@ const dialogueProduit = document.getElementById("dialogue-produit");
 const formProduit = document.getElementById("form-produit");
 const champs = formProduit.elements;
 
-// "Crème" devient "creme" : la recherche ignore les accents et les majuscules
-function normaliser(texte) {
-  return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-}
-
-// Empêche qu'un nom contenant du HTML (ex. "<b>") casse la page
-function echapper(texte) {
-  const div = document.createElement("div");
-  div.textContent = texte;
-  return div.innerHTML;
-}
-
 // Remplit les listes déroulantes Rayon et Unité du formulaire
 function remplirMenusDeroulants() {
   champs.rayonId.innerHTML = "";
@@ -79,9 +67,12 @@ async function rechargerProduits() {
   afficherProduits();
 }
 
+let rappelApresProduit = null; // fonction à appeler après l'enregistrement (ou null)
+
 // Ouvre le formulaire : vide pour un nouveau produit, pré-rempli pour une modification
-function ouvrirFormulaire(produit) {
+function ouvrirFormulaire(produit, nomPropose = "", quandEnregistre = null) {
   produitEnCours = produit;
+  rappelApresProduit = quandEnregistre;
   formProduit.reset();
   document.getElementById("titre-dialogue-produit").textContent =
     produit ? "Modifier le produit" : "Nouveau produit";
@@ -94,6 +85,8 @@ function ouvrirFormulaire(produit) {
     champs.marque.value = produit.marque;
     champs.toujoursEnStock.checked = produit.toujoursEnStock;
     champs.courant.checked = produit.courant;
+  } else {
+    champs.nom.value = nomPropose;
   }
   dialogueProduit.showModal();
 }
@@ -113,9 +106,9 @@ document.getElementById("liste-produits").addEventListener("click", (evenement) 
 });
 
 formProduit.addEventListener("submit", async (evenement) => {
-  evenement.preventDefault(); // empêche le rechargement de la page
-  await store.enregistrerProduit({
-    id: produitEnCours?.id, // undefined pour un nouveau produit
+  evenement.preventDefault();
+  const produitEnregistre = await store.enregistrerProduit({
+    id: produitEnCours?.id,
     nom: champs.nom.value.trim(),
     rayonId: champs.rayonId.value,
     unite: champs.unite.value,
@@ -125,11 +118,17 @@ formProduit.addEventListener("submit", async (evenement) => {
   });
   dialogueProduit.close();
   await rechargerProduits();
+  if (rappelApresProduit) await rappelApresProduit(produitEnregistre);
 });
 
 document.getElementById("btn-supprimer-produit").addEventListener("click", async () => {
   if (!confirm(`Supprimer « ${produitEnCours.nom} » ?`)) return;
-  await store.supprimerProduit(produitEnCours.id);
+  try {
+    await store.supprimerProduit(produitEnCours.id);
+  } catch (erreur) {
+    alert(erreur.message); // ex. produit utilisé dans une recette
+    return;
+  }
   dialogueProduit.close();
   await rechargerProduits();
 });

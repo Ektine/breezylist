@@ -124,3 +124,68 @@ dialog input:not([type="checkbox"]), dialog select {
 dialog label.case { display: flex; align-items: center; gap: 8px; font-weight: normal; }
 dialog label.case input { width: 20px; height: 20px; accent-color: var(--orange); }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ---------- Page Recettes ---------- */
+.filtres { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+.puce {
+  flex-shrink: 0; background: var(--blanc); color: var(--texte);
+  border: 1px solid #D1D5DB; border-radius: 999px;
+  padding: 6px 12px; font-size: 0.85rem; cursor: pointer;
+}
+.puce.active { background: var(--orange); border-color: var(--orange); color: var(--blanc); }
+
+.carte-recette {
+  background: var(--blanc); border: 1px solid #E5E7EB; border-radius: 12px;
+  padding: 14px; margin-bottom: 8px; cursor: pointer;
+}
+.carte-recette strong { display: block; font-size: 1.05rem; }
+.carte-recette small { color: var(--gris); }
+.carte-recette a { display: inline-block; margin-top: 8px; font-size: 0.9rem; color: var(--orange-fonce); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag {
+  background: var(--orange-clair); color: var(--orange-fonce);
+  border-radius: 999px; padding: 2px 8px; font-size: 0.75rem;
+}
+
+/* ---------- Formulaire Recette ---------- */
+dialog { max-height: 90vh; overflow-y: auto; }
+dialog textarea {
+  display: block; width: 100%; margin-top: 4px; padding: 10px;
+  border: 1px solid #D1D5DB; border-radius: 10px;
+  font-family: inherit; font-size: 1rem; font-weight: normal; resize: vertical;
+}
+.etiquette { margin: 4px 0 6px; font-size: 0.9rem; font-weight: 600; }
+
+/* Catégories sous forme de pastilles cliquables */
+.puces { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+dialog label.puce-case { display: inline-block; margin: 0; font-weight: normal; }
+.puce-case input { display: none; }
+.puce-case span {
+  display: inline-block; border: 1px solid #D1D5DB; border-radius: 999px;
+  padding: 6px 10px; font-size: 0.85rem; cursor: pointer;
+}
+.puce-case input:checked + span { background: var(--orange); border-color: var(--orange); color: var(--blanc); }
+
+/* Lignes de produits de la recette */
+.ligne-ingredient {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 0; border-bottom: 1px solid #F3F4F6;
+}
+.nom-ingredient { flex: 1; }
+dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; padding: 8px; }
+.unite-ingredient { width: 70px; font-size: 0.85rem; color: var(--gris); }
+.btn-retirer {
+  background: none; border: none; color: #DC2626;
+  font-size: 1.1rem; padding: 4px 8px; cursor: pointer;
+}
+
+/* Recherche + suggestions de produits */
+.ajout-ingredient { margin: 8px 0 12px; }
+#suggestions-ingredient { display: flex; flex-direction: column; }
+.suggestion {
+  text-align: left; background: var(--orange-clair); color: var(--texte);
+  border: none; border-bottom: 1px solid var(--blanc);
+  padding: 10px; font-size: 0.95rem; cursor: pointer;
+}
+.suggestion small { color: var(--gris); }
+.suggestion.creer { color: var(--orange-fonce); font-weight: 600; }

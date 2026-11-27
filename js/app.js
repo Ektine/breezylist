@@ -27,3 +27,4 @@ onglets.forEach((onglet) => {
 afficherPage(localStorage.getItem("ongletActif") || "planning");
 
 initialiserProduits();
+initialiserRecettes();

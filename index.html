@@ -23,7 +23,12 @@
         <p class="vide">🛒 La liste de courses arrivera à l'étape 7.</p>
       </section>
       <section id="recettes" class="page">
-        <p class="vide">📖 Les recettes arriveront à l'étape 5.</p>
+        <div class="barre-outils">
+          <input type="search" id="recherche-recette" placeholder="🔍 Rechercher une recette">
+          <button id="btn-ajouter-recette" class="btn-principal">＋ Ajouter</button>
+        </div>
+        <div id="filtres-recettes" class="filtres"></div>
+        <div id="liste-recettes"></div>
       </section>
       <section id="produits" class="page">
         <div class="barre-outils">
@@ -53,6 +58,37 @@
       </form>
     </dialog>
 
+    <!-- Fenêtre pour ajouter / modifier une recette -->
+    <dialog id="dialogue-recette">
+      <form id="form-recette">
+        <h2 id="titre-dialogue-recette">Nouvelle recette</h2>
+        <label>Nom <input name="nom" required></label>
+        <label>Pour combien de personnes ?
+          <input name="portions" type="number" min="1" inputmode="numeric" required>
+        </label>
+
+        <p class="etiquette">Catégories</p>
+        <div id="categories-recette" class="puces"></div>
+
+        <p class="etiquette">Produits</p>
+        <div id="ingredients-recette"></div>
+        <div class="ajout-ingredient">
+          <input id="recherche-ingredient" placeholder="🔍 Ajouter un produit…" autocomplete="off">
+          <div id="suggestions-ingredient"></div>
+        </div>
+
+        <label>Notes / lien de la recette
+          <textarea name="notes" rows="2" placeholder="https://…"></textarea>
+        </label>
+
+        <div class="actions">
+          <button type="button" id="btn-supprimer-recette" class="btn-danger">Supprimer</button>
+          <button type="button" id="btn-annuler-recette" class="btn-secondaire">Annuler</button>
+          <button type="submit" class="btn-principal">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Barre d'onglets en bas -->
     <nav class="barre-onglets">
       <button class="onglet active" data-page="planning"><span class="icone">📅</span>Planning</button>
@@ -61,9 +97,11 @@
       <button class="onglet" data-page="produits"><span class="icone">🥕</span>Produits</button>
     </nav>
 
+    <script src="js/outils.js"></script>
     <script src="js/donnees-initiales.js"></script>
     <script src="js/store.js"></script>
     <script src="js/produits.js"></script>
+    <script src="js/recettes.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>
