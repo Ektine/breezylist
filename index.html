@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F97316">
+  <title>BreezyList</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Bandeau du haut -->
+  <header class="entete">
+    <h1 id="titre-page">Planning de la semaine</h1>
+  </header>
+
+  <!-- Les 4 pages : une seule est visible à la fois -->
+  <main>
+    <section id="planning" class="page active">
+      <p class="vide">📅 Le planning arrivera à l'étape 6.</p>
+    </section>
+    <section id="liste" class="page">
+      <p class="vide">🛒 La liste de courses arrivera à l'étape 7.</p>
+    </section>
+    <section id="recettes" class="page">
+      <p class="vide">📖 Les recettes arriveront à l'étape 5.</p>
+    </section>
+    <section id="produits" class="page">
+      <p class="vide">🥕 Le catalogue de produits arrivera à l'étape 4.</p>
+    </section>
+  </main>
+
+  <!-- Barre d'onglets en bas -->
+  <nav class="barre-onglets">
+    <button class="onglet active" data-page="planning"><span class="icone">📅</span>Planning</button>
+    <button class="onglet" data-page="liste"><span class="icone">🛒</span>Liste</button>
+    <button class="onglet" data-page="recettes"><span class="icone">📖</span>Recettes</button>
+    <button class="onglet" data-page="produits"><span class="icone">🥕</span>Produits</button>
+  </nav>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
