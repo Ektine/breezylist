@@ -217,7 +217,12 @@ formRecette.addEventListener("submit", async (evenement) => {
 
 document.getElementById("btn-supprimer-recette").addEventListener("click", async () => {
   if (!confirm(`Supprimer la recette « ${recetteEnCours.nom} » ?`)) return;
-  await store.supprimerRecette(recetteEnCours.id);
+  try {
+    await store.supprimerRecette(recetteEnCours.id);
+  } catch (erreur) {
+    alert(erreur.message); // ex. recette prévue dans le planning
+    return;
+  }
   dialogueRecette.close();
   await rechargerRecettes();
 });

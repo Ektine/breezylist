@@ -16,6 +16,7 @@ function afficherPage(nomPage) {
   onglets.forEach((onglet) => onglet.classList.toggle("active", onglet.dataset.page === nomPage));
   titrePage.textContent = TITRES[nomPage];
   localStorage.setItem("ongletActif", nomPage); // mémorise le dernier onglet ouvert
+  if (nomPage === "planning") rechargerPlanning();
 }
 
 // Quand on touche un onglet, on affiche sa page

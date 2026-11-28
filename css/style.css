@@ -189,3 +189,42 @@ dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; pad
 }
 .suggestion small { color: var(--gris); }
 .suggestion.creer { color: var(--orange-fonce); font-weight: 600; }
+
+/* ---------- Page Planning ---------- */
+.nav-semaine { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+.carte-jour {
+  background: var(--blanc); border: 1px solid #E5E7EB; border-radius: 12px;
+  padding: 12px; margin-bottom: 10px;
+}
+.carte-jour.aujourdhui { border: 2px solid var(--orange); }
+.carte-jour h3 { font-size: 1rem; margin-bottom: 6px; }
+
+.ligne-repas { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid #F3F4F6; }
+.nom-repas { width: 70px; flex-shrink: 0; padding-top: 6px; font-size: 0.85rem; color: var(--gris); }
+.contenu-repas { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.puce-repas {
+  background: var(--orange-clair); color: var(--orange-fonce);
+  border: none; border-radius: 999px; padding: 6px 12px;
+  font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.puce-repas small { font-weight: normal; opacity: 0.8; }
+.puce-repas.restes { background: #ECFDF5; color: #047857; }
+
+.btn-ajout-repas {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px dashed #D1D5DB; background: none;
+  color: var(--gris); font-size: 1.1rem; cursor: pointer;
+}
+
+/* ---------- Fenêtres du planning ---------- */
+.onglets-ajout { display: flex; gap: 6px; margin-bottom: 12px; }
+.choix { display: flex; flex-direction: column; gap: 6px; max-height: 45vh; overflow-y: auto; }
+.choix-recette {
+  text-align: left; background: var(--blanc); color: var(--texte);
+  border: 1px solid #E5E7EB; border-radius: 10px;
+  padding: 10px 12px; font-size: 1rem; cursor: pointer;
+}
+.choix-recette small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--gris); }
+.choix-recette.suggere { border: 2px solid var(--orange); background: var(--orange-clair); }

@@ -78,6 +78,34 @@ const store = {
     return enregistrerDans("recettes", recette);
   },
   async supprimerRecette(id) {
-    supprimerDans("recettes", id);
+  const donnees = lireDonnees();
+  const prevue = donnees.planning.some((e) => e.recetteId === id && e.date >= aujourdhui());
+  if (prevue) {
+    throw new Error("Impossible : cette recette est prévue dans le planning. Retire-la d'abord du planning.");
+  }
+  // On efface aussi son historique, et les restes qui en dépendaient
+  const idsEntrees = donnees.planning.filter((e) => e.recetteId === id).map((e) => e.id);
+  donnees.planning = donnees.planning.filter(
+    (e) => !idsEntrees.includes(e.id) && !idsEntrees.includes(e.restesDe));
+  donnees.recettes = donnees.recettes.filter((r) => r.id !== id);
+  ecrireDonnees(donnees);
   },
+
+  // --- Planning ---
+  // Une entrée = { id, date, repas ("midi"/"soir"), personnes, recetteId, restesDe }
+  // Pour des restes : recetteId = null et restesDe = id de l'entrée d'origine
+  async listerPlanning() {
+    return lireDonnees().planning;
+  },
+  async enregistrerEntree(entree) {
+    return enregistrerDans("planning", entree);
+  },
+  async supprimerEntree(id) {
+    // Retire l'entrée ET les restes qui en dépendaient
+    const donnees = lireDonnees();
+    donnees.planning = donnees.planning.filter((e) => e.id !== id && e.restesDe !== id);
+    ecrireDonnees(donnees);
+  },
+
+
 };
