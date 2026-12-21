@@ -33,11 +33,12 @@ function donneesInitiales() {
   const p = (nom, rayonId, unite, options = {}) => ({
     id: crypto.randomUUID(),
     nom, rayonId, unite,
-    marque: "", toujoursEnStock: false, courant: false,
+    marque: "", achat: "recette",
     ...options, // remplace les valeurs par défaut si besoin
   });
-  const stock = { toujoursEnStock: true };
-  const courant = { courant: true };
+  
+  const stock = { achat: "placard" };
+  const courant = { achat: "regulier" };
 
   const produits = [
     p("Liquide vaisselle", "divers", "pièce"),

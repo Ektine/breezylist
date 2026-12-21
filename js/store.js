@@ -5,10 +5,26 @@ const CLE_STOCKAGE = "breezylist-donnees";
 
 function lireDonnees() {
   const brut = localStorage.getItem(CLE_STOCKAGE);
-  if (brut) return JSON.parse(brut);
-  const initiales = donneesInitiales();
-  ecrireDonnees(initiales);
-  return initiales;
+  if (!brut) {
+    const initiales = donneesInitiales();
+    ecrireDonnees(initiales);
+    return initiales;
+  }
+  const donnees = JSON.parse(brut);
+  migrer(donnees);
+  return donnees;
+}
+
+// Met à jour les anciennes données quand leur format change
+function migrer(donnees) {
+  // Étape 7 : les cases toujoursEnStock / courant deviennent le champ "achat"
+  for (const produit of donnees.produits) {
+    if (produit.achat) continue; // déjà au nouveau format
+    produit.achat = produit.toujoursEnStock ? "placard" : produit.courant ? "regulier" : "recette";
+    delete produit.toujoursEnStock;
+    delete produit.courant;
+  }
+  donnees.liste ??= []; // crée la table si elle n'existe pas
 }
 
 function ecrireDonnees(donnees) {
@@ -107,5 +123,17 @@ const store = {
     ecrireDonnees(donnees);
   },
 
-
+  // --- Liste de courses ---
+  // Une ligne mémorise ce qui ne se calcule pas : case cochée, marque, ajout manuel
+  // { id, semaine, produitId, manuel, quantiteManuelle, marque, coche }
+  async listerListe(semaine) {
+    return lireDonnees().liste.filter((l) => l.semaine === semaine);
+  },
+  async enregistrerLigne(ligne) {
+    return enregistrerDans("liste", ligne);
+  },
+  async supprimerLigne(id) {
+    supprimerDans("liste", id);
+  },
+  
 };

@@ -181,12 +181,6 @@ dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; pad
 
 /* Recherche + suggestions de produits */
 .ajout-ingredient { margin: 8px 0 12px; }
-#suggestions-ingredient { display: flex; flex-direction: column; }
-.suggestion {
-  text-align: left; background: var(--orange-clair); color: var(--texte);
-  border: none; border-bottom: 1px solid var(--blanc);
-  padding: 10px; font-size: 0.95rem; cursor: pointer;
-}
 .suggestion small { color: var(--gris); }
 .suggestion.creer { color: var(--orange-fonce); font-weight: 600; }
 
@@ -228,3 +222,94 @@ dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; pad
 }
 .choix-recette small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--gris); }
 .choix-recette.suggere { border: 2px solid var(--orange); background: var(--orange-clair); }
+
+
+/* ---------- Choix "Comment l'acheter ?" ---------- */
+dialog label.choix-achat {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px; margin-bottom: 6px; font-weight: normal; cursor: pointer;
+  border: 1px solid #E5E7EB; border-radius: 10px;
+}
+dialog label.choix-achat input {
+  display: inline-block; flex-shrink: 0; width: 18px; height: 18px;
+  margin: 3px 0 0; padding: 0; accent-color: var(--orange);
+}
+.choix-achat small { display: block; font-size: 0.8rem; color: var(--gris); }
+.choix-achat:has(input:checked) { border-color: var(--orange); background: var(--orange-clair); }
+
+/* ---------- Page Liste ---------- */
+#recherche-liste {
+  width: 100%; padding: 10px 12px; font-size: 1rem;
+  border: 1px solid #D1D5DB; border-radius: 10px;
+}
+.article {
+  display: flex; align-items: center; gap: 4px; padding-right: 4px; margin-bottom: 6px;
+  background: var(--blanc); border: 1px solid #E5E7EB; border-radius: 10px;
+}
+.zone-coche {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: none; border: none; padding: 12px; text-align: left;
+  font-size: 1rem; color: var(--texte); cursor: pointer;
+}
+.case-ronde {
+  width: 24px; height: 24px; flex-shrink: 0; border: 2px solid #D1D5DB; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--blanc); font-weight: 700;
+}
+.texte-article { flex: 1; }
+.texte-article small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--gris); }
+.quantite { font-weight: 600; color: var(--orange-fonce); white-space: nowrap; }
+.btn-editer { background: none; border: none; font-size: 1rem; padding: 8px; cursor: pointer; }
+
+.article.coche .case-ronde { background: #16A34A; border-color: #16A34A; }
+.article.coche .texte-article strong,
+.article.coche .quantite { text-decoration: line-through; color: var(--gris); }
+
+#articles-placard .article { padding: 10px 12px; }
+.btn-petit { padding: 6px 10px; font-size: 0.85rem; white-space: nowrap; }
+.section-repliee { margin: 12px 0; }
+.section-repliee summary { padding: 10px 0; font-weight: 600; color: var(--gris); cursor: pointer; }
+.btn-large { width: 100%; margin-top: 20px; padding: 14px; }
+
+
+/* ---------- Suggestions de produits (recettes + liste) ---------- */
+#suggestions-ingredient,
+#suggestions-liste {
+  display: flex;
+  flex-direction: column;          /* une suggestion par ligne */
+  margin-top: 4px;
+  background: var(--blanc);
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  overflow: hidden;                /* arrondit aussi les coins des lignes */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+/* Pas de cadre vide quand il n'y a rien à suggérer */
+#suggestions-ingredient:empty,
+#suggestions-liste:empty { display: none; }
+
+.suggestion {
+  display: flex;
+  justify-content: space-between;  /* nom à gauche, unité à droite */
+  align-items: center;
+  text-align: left;
+  background: var(--blanc);
+  color: var(--texte);
+  border: none;
+  border-bottom: 1px solid #F3F4F6;
+  padding: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.suggestion:last-child { border-bottom: none; }
+.suggestion:hover { background: #F9FAFB; }
+.suggestion small { color: var(--gris); font-size: 0.85rem; }
+.suggestion.creer {
+  background: var(--orange-clair);
+  color: var(--orange-fonce);
+  font-weight: 600;
+}
+
+/* Masque la barre de défilement des pastilles ⭐ (on fait défiler au doigt) */
+.filtres { scrollbar-width: none; }
+.filtres::-webkit-scrollbar { display: none; }

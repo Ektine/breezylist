@@ -30,7 +30,7 @@ function remplirMenusDeroulants() {
 // Le HTML d'une ligne de produit
 function ligneProduit(produit) {
   const details = [produit.unite, produit.marque].filter(Boolean).map(echapper).join(" · ");
-  const badges = (produit.toujoursEnStock ? "🏠" : "") + (produit.courant ? "⭐" : "");
+  const badges = { recette: "", regulier: "⭐", placard: "🏠" }[produit.achat];
   return `
     <button class="ligne-produit" data-id="${produit.id}">
       <span><strong>${echapper(produit.nom)}</strong><small>${details}</small></span>
@@ -83,8 +83,7 @@ function ouvrirFormulaire(produit, nomPropose = "", quandEnregistre = null) {
     champs.rayonId.value = produit.rayonId;
     champs.unite.value = produit.unite;
     champs.marque.value = produit.marque;
-    champs.toujoursEnStock.checked = produit.toujoursEnStock;
-    champs.courant.checked = produit.courant;
+    champs.achat.value = produit.achat;
   } else {
     champs.nom.value = nomPropose;
   }
@@ -92,7 +91,6 @@ function ouvrirFormulaire(produit, nomPropose = "", quandEnregistre = null) {
 }
 
 // --- Les événements (ce qui se passe quand on touche quelque chose) ---
-
 document.getElementById("recherche-produit").addEventListener("input", afficherProduits);
 
 document.getElementById("btn-ajouter-produit").addEventListener("click", () => ouvrirFormulaire(null));
@@ -113,8 +111,7 @@ formProduit.addEventListener("submit", async (evenement) => {
     rayonId: champs.rayonId.value,
     unite: champs.unite.value,
     marque: champs.marque.value.trim(),
-    toujoursEnStock: champs.toujoursEnStock.checked,
-    courant: champs.courant.checked,
+    achat: champs.achat.value,
   });
   dialogueProduit.close();
   await rechargerProduits();

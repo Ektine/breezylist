@@ -17,6 +17,7 @@ function afficherPage(nomPage) {
   titrePage.textContent = TITRES[nomPage];
   localStorage.setItem("ongletActif", nomPage); // mémorise le dernier onglet ouvert
   if (nomPage === "planning") rechargerPlanning();
+  if (nomPage === "liste") rechargerListe();
 }
 
 // Quand on touche un onglet, on affiche sa page

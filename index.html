@@ -24,8 +24,30 @@
         </div>
         <div id="jours-planning"></div>
       </section>
+
       <section id="liste" class="page">
-        <p class="vide">🛒 La liste de courses arrivera à l'étape 7.</p>
+        <p id="titre-semaine-liste" class="legende"></p>
+        <div class="ajout-ingredient">
+          <input type="search" id="recherche-liste" placeholder="＋ Ajouter un produit…" autocomplete="off">
+          <div id="suggestions-liste"></div>
+        </div>
+        <div id="ajouts-rapides" class="filtres"></div>
+
+        <details id="placard" class="section-repliee">
+          <summary id="titre-placard"></summary>
+          <div id="articles-placard"></div>
+        </details>
+
+        <div id="articles-liste"></div>
+
+        <details id="chariot" class="section-repliee">
+          <summary id="titre-chariot"></summary>
+          <div id="articles-chariot"></div>
+        </details>
+
+        <button id="btn-courses-terminees" class="btn-principal btn-large">✅ Courses terminées</button>
+    </section>
+
       </section>
       <section id="recettes" class="page">
         <div class="barre-outils">
@@ -35,12 +57,13 @@
         <div id="filtres-recettes" class="filtres"></div>
         <div id="liste-recettes"></div>
       </section>
+
       <section id="produits" class="page">
         <div class="barre-outils">
           <input type="search" id="recherche-produit" placeholder="🔍 Rechercher un produit">
           <button id="btn-ajouter-produit" class="btn-principal">＋ Ajouter</button>
         </div>
-        <p class="legende">🏠 toujours en stock · ⭐ produit courant</p>
+        <p class="legende">⭐ achat régulier · 🏠 toujours au placard</p>
         <div id="liste-produits"></div>
       </section>
     </main>
@@ -53,14 +76,40 @@
         <label>Rayon <select name="rayonId" required></select></label>
         <label>Unité <select name="unite" required></select></label>
         <label>Marque <small>(facultatif)</small> <input name="marque"></label>
-        <label class="case"><input type="checkbox" name="toujoursEnStock"> 🏠 Toujours en stock</label>
-        <label class="case"><input type="checkbox" name="courant"> ⭐ Produit courant</label>
+        <p class="etiquette">Comment l'acheter ?</p>
+        <label class="choix-achat">
+          <input type="radio" name="achat" value="recette" checked>
+          <span><strong>🛒 Selon les recettes</strong><small>Ajouté quand un plat de la semaine l'utilise</small></span>
+        </label>
+        <label class="choix-achat">
+          <input type="radio" name="achat" value="regulier">
+          <span><strong>⭐ Achat régulier</strong><small>Comme ci-dessus, + proposé en ajout rapide sur la liste</small></span>
+        </label>
+        <label class="choix-achat">
+          <input type="radio" name="achat" value="placard">
+          <span><strong>🏠 Toujours au placard</strong><small>Jamais ajouté automatiquement : à vérifier avant les courses</small></span>
+        </label>
         <div class="actions">
           <button type="button" id="btn-supprimer-produit" class="btn-danger">Supprimer</button>
           <button type="button" id="btn-annuler-produit" class="btn-secondaire">Annuler</button>
           <button type="submit" class="btn-principal">Enregistrer</button>
         </div>
       </form>
+    </dialog>
+
+    <!-- Fenêtre : modifier un article de la liste -->
+    <dialog id="dialogue-article">
+      <h2 id="titre-article"></h2>
+      <p id="info-article" class="legende"></p>
+      <label>Marque <small>(facultatif)</small> <input id="marque-article"></label>
+      <label>Quantité en plus <small id="unite-article"></small>
+        <input id="quantite-article" type="number" min="0" step="any" inputmode="decimal">
+      </label>
+      <div class="actions">
+        <button type="button" id="btn-retirer-article" class="btn-danger">Retirer</button>
+        <button type="button" id="btn-annuler-article" class="btn-secondaire">Annuler</button>
+        <button type="button" id="btn-enregistrer-article" class="btn-principal">Enregistrer</button>
+      </div>
     </dialog>
 
     <!-- Fenêtre pour ajouter / modifier une recette -->
@@ -143,6 +192,7 @@
     <script src="js/produits.js"></script>
     <script src="js/recettes.js"></script>
     <script src="js/planning.js"></script>
+    <script src="js/liste.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>
