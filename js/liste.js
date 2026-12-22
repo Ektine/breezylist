@@ -239,7 +239,7 @@ function ouvrirArticle(article) {
   // Exception 🏠 : il a été ajouté à la main, le retirer le renvoie dans « À vérifier »
   document.getElementById("btn-retirer-article").hidden =
     article.recettes.length > 0 && article.produit.achat !== "placard";
-  dialogueArticle.showModal();
+  ouvrirFenetre(dialogueArticle);
 }
 
 function afficherSuggestionsListe() {
@@ -296,8 +296,6 @@ for (const id of ["articles-liste", "articles-chariot"]) {
   });
 }
 
-document.getElementById("btn-annuler-article").addEventListener("click", () => dialogueArticle.close());
-
 document.getElementById("btn-enregistrer-article").addEventListener("click", async () => {
   const valeur = document.getElementById("quantite-article").value;
   const quantiteManuelle = valeur === "" ? null : Number(valeur);
@@ -319,11 +317,11 @@ document.getElementById("btn-retirer-article").addEventListener("click", async (
 });
 
 document.getElementById("btn-courses-terminees").addEventListener("click", async () => {
-  const message =
-    "✅ Courses terminées ?\n\n" +
+  const accord = await demander("Courses terminées ?",
     "Tous les articles restants seront marqués comme achetés et rangés dans « Dans le chariot ».\n\n" +
-    "Si vous ajoutez ensuite un plat au planning, ses produits apparaîtront normalement dans la liste.";
-  if (!confirm(message)) return;
+    "Si vous ajoutez ensuite un plat au planning, ses produits apparaîtront normalement dans la liste.",
+    { oui: "Tout cocher" });
+  if (!accord) return;
   for (const article of articles.filter((a) => !a.coche)) {
     await cocherArticle(article);
   }

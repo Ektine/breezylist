@@ -8,23 +8,54 @@ const dialogueProduit = document.getElementById("dialogue-produit");
 const formProduit = document.getElementById("form-produit");
 const champs = formProduit.elements;
 
-// Remplit les listes déroulantes Rayon et Unité du formulaire
-function remplirMenusDeroulants() {
-  champs.rayonId.innerHTML = "";
+const dialogueRayon = document.getElementById("dialogue-rayon");
+const rechercheRayon = document.getElementById("recherche-rayon");
+
+// ========== Choix de l'unité et du rayon ==========
+
+// Les unités sous forme de pastilles : un seul choix possible (boutons radio)
+function afficherUnites() {
+  document.getElementById("choix-unites").innerHTML = store.UNITES.map((unite) => `
+    <label class="puce-case">
+      <input type="radio" name="unite" value="${echapper(unite)}">
+      <span>${echapper(unite)}</span>
+    </label>`).join("");
+}
+
+// Un rayon qui a des sous-rayons ne se choisit pas lui-même : on choisit l'un d'eux
+function sectionsDuRayon(rayon) {
+  const enfants = rayons.filter((r) => r.parent === rayon.id);
+  return enfants.length > 0 ? enfants : [rayon];
+}
+
+// "Épicerie salée › Conserves"
+function nomCompletRayon(id) {
+  const rayon = rayons.find((r) => r.id === id);
+  if (!rayon) return "Choisir un rayon";
+  const parent = rayons.find((r) => r.id === rayon.parent);
+  return parent ? `${parent.nom} › ${rayon.nom}` : rayon.nom;
+}
+
+function choisirRayon(id) {
+  champs.rayonId.value = id;
+  document.getElementById("btn-choisir-rayon").textContent = nomCompletRayon(id);
+}
+
+function afficherChoixRayons() {
+  const recherche = normaliser(rechercheRayon.value.trim());
+  let html = "";
   for (const rayon of rayons.filter((r) => !r.parent)) {
-    const enfants = rayons.filter((r) => r.parent === rayon.id);
-    if (enfants.length === 0) {
-      champs.rayonId.add(new Option(rayon.nom, rayon.id));
-    } else {
-      // Rayon avec sous-rayons : on les regroupe sous un titre
-      const groupe = document.createElement("optgroup");
-      groupe.label = rayon.nom;
-      enfants.forEach((enfant) => groupe.appendChild(new Option(enfant.nom, enfant.id)));
-      champs.rayonId.appendChild(groupe);
-    }
+    // Chercher "épicerie" montre aussi tous ses sous-rayons
+    const sections = sectionsDuRayon(rayon).filter((s) =>
+      normaliser(s.nom).includes(recherche) || normaliser(rayon.nom).includes(recherche));
+    if (sections.length === 0) continue;
+    if (sections[0] !== rayon) html += `<h4 class="sous-rayon">${echapper(rayon.nom)}</h4>`;
+    html += sections.map((s) => `
+      <button type="button" class="choix-rayon ${s.id === champs.rayonId.value ? "active" : ""}" data-id="${s.id}">
+        ${echapper(s.nom)}
+      </button>`).join("");
   }
-  champs.unite.innerHTML = "";
-  store.UNITES.forEach((unite) => champs.unite.add(new Option(unite, unite)));
+  document.getElementById("choix-rayons").innerHTML = html || `<p class="vide">Aucun rayon trouvé.</p>`;
 }
 
 // Le HTML d'une ligne de produit
@@ -45,14 +76,13 @@ function afficherProduits() {
   let html = "";
 
   for (const rayon of rayons.filter((r) => !r.parent)) {
-    const enfants = rayons.filter((r) => r.parent === rayon.id);
-    const sections = enfants.length > 0 ? enfants : [rayon];
+    const sections = sectionsDuRayon(rayon);
     let htmlRayon = "";
 
     for (const section of sections) {
       const produitsSection = visibles.filter((p) => p.rayonId === section.id);
       if (produitsSection.length === 0) continue; // on n'affiche pas les rayons vides
-      if (enfants.length > 0) htmlRayon += `<h4 class="sous-rayon">${echapper(section.nom)}</h4>`;
+      if (section !== rayon) htmlRayon += `<h4 class="sous-rayon">${echapper(section.nom)}</h4>`;
       htmlRayon += produitsSection.map(ligneProduit).join("");
     }
     if (htmlRayon) html += `<h3 class="rayon">${echapper(rayon.nom)}</h3>${htmlRayon}`;
@@ -80,14 +110,16 @@ function ouvrirFormulaire(produit, nomPropose = "", quandEnregistre = null) {
 
   if (produit) {
     champs.nom.value = produit.nom;
-    champs.rayonId.value = produit.rayonId;
+    choisirRayon(produit.rayonId);
     champs.unite.value = produit.unite;
     champs.marque.value = produit.marque;
     champs.achat.value = produit.achat;
   } else {
     champs.nom.value = nomPropose;
+    choisirRayon(sectionsDuRayon(rayons[0])[0].id);
+    champs.unite.value = store.UNITES[0];
   }
-  dialogueProduit.showModal();
+  ouvrirFenetre(dialogueProduit);
 }
 
 // --- Les événements (ce qui se passe quand on touche quelque chose) ---
@@ -95,7 +127,22 @@ document.getElementById("recherche-produit").addEventListener("input", afficherP
 
 document.getElementById("btn-ajouter-produit").addEventListener("click", () => ouvrirFormulaire(null));
 
-document.getElementById("btn-annuler-produit").addEventListener("click", () => dialogueProduit.close());
+document.getElementById("btn-choisir-rayon").addEventListener("click", () => {
+  rechercheRayon.value = "";
+  afficherChoixRayons();
+  ouvrirFenetre(dialogueRayon);
+  // Montre directement le rayon actuel, même s'il est en bas de la liste
+  dialogueRayon.querySelector(".choix-rayon.active")?.scrollIntoView({ block: "center" });
+});
+
+rechercheRayon.addEventListener("input", afficherChoixRayons);
+
+document.getElementById("choix-rayons").addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest(".choix-rayon");
+  if (!bouton) return;
+  choisirRayon(bouton.dataset.id);
+  dialogueRayon.close();
+});
 
 // Un seul écouteur pour toute la liste : on regarde quelle ligne a été touchée
 document.getElementById("liste-produits").addEventListener("click", (evenement) => {
@@ -110,11 +157,12 @@ formProduit.addEventListener("submit", async (evenement) => {
   if (produitEnCours && produitEnCours.unite !== champs.unite.value) {
     const concernees = await store.recettesAvecProduit(produitEnCours.id);
     if (concernees.length > 0) {
-      const message =
-        `⚠️ Changer l'unité de « ${produitEnCours.nom} » (${produitEnCours.unite} → ${champs.unite.value}) ?\n\n` +
-        "Les quantités ne seront pas converties. Pense à les corriger dans : " +
-        `${concernees.map((r) => r.nom).join(", ")}.`;
-      if (!confirm(message)) return;
+      const accord = await demander(
+        `Changer l'unité (${produitEnCours.unite} → ${champs.unite.value}) ?`,
+        "⚠️ Les quantités ne seront pas converties. Pense à les corriger dans : " +
+        `${concernees.map((r) => r.nom).join(", ")}.`,
+        { oui: "Changer" });
+      if (!accord) return;
     }
   }
 
@@ -132,11 +180,12 @@ formProduit.addEventListener("submit", async (evenement) => {
 });
 
 document.getElementById("btn-supprimer-produit").addEventListener("click", async () => {
-  if (!confirm(`Supprimer « ${produitEnCours.nom} » ?`)) return;
+  const accord = await demander(`Supprimer « ${produitEnCours.nom} » ?`, "", { oui: "Supprimer", danger: true });
+  if (!accord) return;
   try {
     await store.supprimerProduit(produitEnCours.id);
   } catch (erreur) {
-    alert(erreur.message); // ex. produit utilisé dans une recette
+    await informer("Suppression impossible", erreur.message); // ex. produit utilisé dans une recette
     return;
   }
   dialogueProduit.close();
@@ -146,6 +195,6 @@ document.getElementById("btn-supprimer-produit").addEventListener("click", async
 // Lancement de la page
 async function initialiserProduits() {
   rayons = await store.listerRayons();
-  remplirMenusDeroulants();
+  afficherUnites();
   await rechargerProduits();
 }

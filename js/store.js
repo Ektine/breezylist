@@ -92,7 +92,7 @@ const store = {
     // Sécurité : on refuse de supprimer un produit utilisé dans une recette
     const utilisees = await store.recettesAvecProduit(id);
     if (utilisees.length > 0) {
-      throw new Error(`Impossible : ce produit est utilisé dans ${utilisees.map((r) => r.nom).join(", ")}.`);
+      throw new Error(`Ce produit est utilisé dans ${utilisees.map((r) => r.nom).join(", ")}.`);
     }
     supprimerDans("produits", id);
   },
@@ -116,7 +116,7 @@ const store = {
   const donnees = lireDonnees();
   const prevue = donnees.planning.some((e) => e.recetteId === id && e.date >= aujourdhui());
   if (prevue) {
-    throw new Error("Impossible : cette recette est prévue dans le planning. Retire-la d'abord du planning.");
+    throw new Error("Cette recette est prévue dans le planning. Retire-la d'abord du planning.");
   }
   // On efface aussi son historique, et les restes qui en dépendaient
   const idsEntrees = donnees.planning.filter((e) => e.recetteId === id).map((e) => e.id);

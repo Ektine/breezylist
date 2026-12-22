@@ -3,7 +3,7 @@
 
 // ⚠️ À augmenter à chaque mise en ligne (v2, v3…) : c'est ce qui déclenche
 // la mise à jour sur les téléphones. Sinon ils gardent l'ancienne version.
-const VERSION = "v1";
+const VERSION = "v2";
 
 const PREFIXE = "breezylist-fichiers-";
 const NOM_CACHE = PREFIXE + VERSION;
@@ -14,6 +14,7 @@ const FICHIERS = [
   "manifest.webmanifest",
   "css/style.css",
   "js/outils.js",
+  "js/fenetres.js",
   "js/donnees-initiales.js",
   "js/store.js",
   "js/produits.js",

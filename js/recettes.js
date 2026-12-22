@@ -135,14 +135,13 @@ async function ouvrirFormulaireRecette(recette) {
   afficherCasesCategories(recette?.categories ?? []);
   afficherIngredients();
   suggestions.innerHTML = "";
-  dialogueRecette.showModal();
+  ouvrirFenetre(dialogueRecette);
 }
 
 // ========== Événements ==========
 
 document.getElementById("recherche-recette").addEventListener("input", afficherRecettes);
 document.getElementById("btn-ajouter-recette").addEventListener("click", () => ouvrirFormulaireRecette(null));
-document.getElementById("btn-annuler-recette").addEventListener("click", () => dialogueRecette.close());
 
 document.getElementById("filtres-recettes").addEventListener("click", (evenement) => {
   const puce = evenement.target.closest(".puce");
@@ -224,16 +223,18 @@ formRecette.addEventListener("submit", async (evenement) => {
 
 document.getElementById("btn-supprimer-recette").addEventListener("click", async () => {
   const { repas, restesAVenir } = await store.impactSuppressionRecette(recetteEnCours.id);
-  let message = `Supprimer la recette « ${recetteEnCours.nom} » ?`;
+  const avertissements = [];
   if (repas > 0) {
-    message += `\n\n⚠️ Elle est ${repas} fois dans le planning : ces repas seront aussi effacés de l'historique.`;
+    avertissements.push(`⚠️ Elle est ${repas} fois dans le planning : ces repas seront aussi effacés de l'historique.`);
   }
-  if (restesAVenir > 0) message += `\n\n⚠️ Les restes prévus dans les prochains jours seront retirés.`;
-  if (!confirm(message)) return;
+  if (restesAVenir > 0) avertissements.push("⚠️ Les restes prévus dans les prochains jours seront retirés.");
+  const accord = await demander(`Supprimer « ${recetteEnCours.nom} » ?`, avertissements.join("\n\n"),
+    { oui: "Supprimer", danger: true });
+  if (!accord) return;
   try {
     await store.supprimerRecette(recetteEnCours.id);
   } catch (erreur) {
-    alert(erreur.message); // ex. recette prévue dans le planning
+    await informer("Suppression impossible", erreur.message); // ex. recette prévue dans le planning
     return;
   }
   dialogueRecette.close();

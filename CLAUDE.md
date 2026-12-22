@@ -18,13 +18,14 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 - HTML / CSS / JavaScript simples : pas de framework, pas de npm, pas d'étape de build.
 - Test en local : extension Live Server de VS Code. Hébergement prévu : GitHub Pages (dépôt public).
 - Scripts classiques (pas de modules) : l'ordre dans `index.html` compte.
-  `outils` → `donnees-initiales` → `store` → `produits` → `recettes` → `planning` → `liste` → `app`
+  `outils` → `fenetres` → `donnees-initiales` → `store` → `produits` → `recettes` → `planning` → `liste` → `app`
 
 | Fichier | Rôle |
 |---|---|
 | `js/store.js` | SEUL fichier qui accède aux données. Fonctions `async` en prévision de Supabase |
 | `js/donnees-initiales.js` | Rayons et produits du premier lancement |
 | `js/outils.js` | Texte, dates ISO, pluriel des unités |
+| `js/fenetres.js` | Fenêtres : ouverture, fermeture, `demander()` et `informer()` (jamais `confirm` ni `alert`) |
 | `js/produits.js`, `recettes.js`, `planning.js`, `liste.js` | Une page chacun |
 | `js/app.js` | Onglets, démarrage, service worker |
 | `sw.js` | Hors ligne. Tout nouveau fichier doit être ajouté à `FICHIERS`. Augmenter `VERSION` avant chaque `git push`, sinon les téléphones gardent l'ancienne version |
@@ -66,7 +67,7 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 
 - [x] Étapes 0 à 7 : environnement, besoins, modèle, squelette, produits, recettes, planning, liste
 - [x] Corrections après l'étape 7, logo définitif (`icons/`)
-- [ ] Étape 8 : PWA (`sw.js`, manifeste), pluriel des unités : fait. Reste la mise en ligne sur GitHub Pages (dépôt `breezylist`)
+- [x] Étape 8 : PWA, pluriel des unités, en ligne sur https://ektine.github.io/breezylist/
   - Décidé : pas d'export / import JSON dans l'appli (import unique à l'étape 9, sauvegardes à l'étape 11)
 - [ ] Étape 9 : Supabase (synchronisation, connexion, sécurité)
 - [ ] Étape 10 : mise en service pour la famille

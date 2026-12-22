@@ -169,7 +169,7 @@ function ouvrirAjout(date, repas) {
   document.getElementById("personnes-ajout").value = PERSONNES_PAR_DEFAUT;
   document.getElementById("recherche-repas").value = "";
   changerMode("recette");
-  dialogueAjout.showModal();
+  ouvrirFenetre(dialogueAjout);
 }
 
 // 🎲 Une recette au hasard : pas déjà dans la semaine, et pas mangée récemment si possible
@@ -217,7 +217,7 @@ function ouvrirModif(entree) {
       .join(", ");
   }
   document.getElementById("info-modif-repas").textContent = info;
-  dialogueModif.showModal();
+  ouvrirFenetre(dialogueModif);
 }
 
 // ========== Événements ==========
@@ -246,12 +246,14 @@ document.querySelector(".onglets-ajout").addEventListener("click", (evenement) =
 document.getElementById("recherche-repas").addEventListener("input", afficherChoixRecettes);
 
 document.getElementById("btn-inspire").addEventListener("click", () => {
-  if (recettesPlanning.length === 0) return alert("Ajoute d'abord quelques recettes !");
+  if (recettesPlanning.length === 0) {
+    return informer("Aucune recette", "Ajoute d'abord quelques recettes dans l'onglet Recettes.");
+  }
   const nouvelleSuggestion = tirerSuggestion();
   if (!nouvelleSuggestion) {
-    return alert(suggestionId
-      ? "Pas d'autre idée : toutes les autres recettes sont déjà prévues cette semaine."
-      : "Toutes tes recettes sont déjà prévues cette semaine !");
+    return informer("Pas d'autre idée !", suggestionId
+      ? "Toutes les autres recettes sont déjà prévues cette semaine."
+      : "Toutes tes recettes sont déjà prévues cette semaine.");
   }
   suggestionId = nouvelleSuggestion;
   document.getElementById("recherche-repas").value = "";
@@ -269,9 +271,6 @@ document.getElementById("choix-restes").addEventListener("click", (evenement) =>
   if (bouton) ajouterEntree({ recetteId: null, restesDe: bouton.dataset.id });
 });
 
-document.getElementById("btn-fermer-ajout").addEventListener("click", () => dialogueAjout.close());
-document.getElementById("btn-annuler-modif").addEventListener("click", () => dialogueModif.close());
-
 document.getElementById("btn-enregistrer-modif").addEventListener("click", async () => {
   const personnes = Number(document.getElementById("personnes-modif").value) || PERSONNES_PAR_DEFAUT;
   await store.enregistrerEntree({ ...entreeEnCours, personnes });
@@ -281,10 +280,10 @@ document.getElementById("btn-enregistrer-modif").addEventListener("click", async
 
 document.getElementById("btn-supprimer-repas").addEventListener("click", async () => {
   const aDesRestes = entrees.some((e) => e.restesDe === entreeEnCours.id);
-  const message = aDesRestes
-    ? "Retirer ce plat ? Les restes prévus seront aussi retirés."
-    : "Retirer ce plat du planning ?";
-  if (!confirm(message)) return;
+  const accord = await demander("Retirer ce plat du planning ?",
+    aDesRestes ? "♻️ Les restes prévus seront aussi retirés." : "",
+    { oui: "Retirer", danger: true });
+  if (!accord) return;
   await store.supprimerEntree(entreeEnCours.id);
   dialogueModif.close();
   await rechargerPlanning();

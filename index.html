@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <meta name="theme-color" content="#F97316">
     <title>BreezyList</title>
     <meta name="description" content="Les menus de la semaine et la liste de courses de la famille">
@@ -73,10 +73,16 @@
     <!-- Fenêtre pour ajouter / modifier un produit -->
     <dialog id="dialogue-produit">
       <form id="form-produit">
-        <h2 id="titre-dialogue-produit">Nouveau produit</h2>
+        <div class="entete-fenetre">
+          <h2 id="titre-dialogue-produit">Nouveau produit</h2>
+          <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+        </div>
         <label>Nom <input name="nom" required></label>
-        <label>Rayon <select name="rayonId" required></select></label>
-        <label>Unité <select name="unite" required></select></label>
+        <p class="etiquette">Rayon</p>
+        <input type="hidden" name="rayonId">
+        <button type="button" id="btn-choisir-rayon" class="champ-choix"></button>
+        <p class="etiquette">Unité</p>
+        <div id="choix-unites" class="puces"></div>
         <label>Marque <small>(facultatif)</small> <input name="marque"></label>
         <p class="etiquette">Comment l'acheter ?</p>
         <label class="choix-achat">
@@ -93,7 +99,7 @@
         </label>
         <div class="actions">
           <button type="button" id="btn-supprimer-produit" class="btn-danger">Supprimer</button>
-          <button type="button" id="btn-annuler-produit" class="btn-secondaire">Annuler</button>
+          <button type="button" data-fermer class="btn-secondaire">Annuler</button>
           <button type="submit" class="btn-principal">Enregistrer</button>
         </div>
       </form>
@@ -101,7 +107,10 @@
 
     <!-- Fenêtre : modifier un article de la liste -->
     <dialog id="dialogue-article">
-      <h2 id="titre-article"></h2>
+      <div class="entete-fenetre">
+        <h2 id="titre-article"></h2>
+        <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+      </div>
       <p id="info-article" class="legende"></p>
       <label>Marque <small>(facultatif)</small> <input id="marque-article"></label>
       <label>Quantité en plus <small id="unite-article"></small>
@@ -109,7 +118,7 @@
       </label>
       <div class="actions">
         <button type="button" id="btn-retirer-article" class="btn-danger">Retirer</button>
-        <button type="button" id="btn-annuler-article" class="btn-secondaire">Annuler</button>
+        <button type="button" data-fermer class="btn-secondaire">Annuler</button>
         <button type="button" id="btn-enregistrer-article" class="btn-principal">Enregistrer</button>
       </div>
     </dialog>
@@ -117,7 +126,10 @@
     <!-- Fenêtre pour ajouter / modifier une recette -->
     <dialog id="dialogue-recette">
       <form id="form-recette">
-        <h2 id="titre-dialogue-recette">Nouvelle recette</h2>
+        <div class="entete-fenetre">
+          <h2 id="titre-dialogue-recette">Nouvelle recette</h2>
+          <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+        </div>
         <label>Nom <input name="nom" required></label>
         <label>Pour combien de personnes ?
           <input name="portions" type="number" min="1" inputmode="numeric" required>
@@ -129,7 +141,7 @@
         <p class="etiquette">Produits</p>
         <div id="ingredients-recette"></div>
         <div class="ajout-ingredient">
-          <input id="recherche-ingredient" placeholder="🔍 Ajouter un produit…" autocomplete="off">
+          <input type="search" id="recherche-ingredient" placeholder="🔍 Ajouter un produit…" autocomplete="off">
           <div id="suggestions-ingredient"></div>
         </div>
 
@@ -139,15 +151,18 @@
 
         <div class="actions">
           <button type="button" id="btn-supprimer-recette" class="btn-danger">Supprimer</button>
-          <button type="button" id="btn-annuler-recette" class="btn-secondaire">Annuler</button>
+          <button type="button" data-fermer class="btn-secondaire">Annuler</button>
           <button type="submit" class="btn-principal">Enregistrer</button>
         </div>
       </form>
     </dialog>
 
     <!-- Fenêtre : ajouter un plat à un repas -->
-    <dialog id="dialogue-ajout-repas">
-      <h2 id="titre-ajout-repas"></h2>
+    <dialog id="dialogue-ajout-repas" data-sans-confirmation>
+      <div class="entete-fenetre">
+        <h2 id="titre-ajout-repas"></h2>
+        <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+      </div>
       <label>👥 Personnes <input id="personnes-ajout" type="number" min="1" inputmode="numeric"></label>
       <div class="onglets-ajout">
         <button type="button" class="puce active" data-mode="recette">📖 Recette</button>
@@ -164,19 +179,45 @@
         <div id="choix-restes" class="choix"></div>
       </div>
       <div class="actions">
-        <button type="button" id="btn-fermer-ajout" class="btn-secondaire">Fermer</button>
+        <button type="button" data-fermer class="btn-secondaire">Fermer</button>
       </div>
     </dialog>
 
     <!-- Fenêtre : modifier ou retirer un plat -->
     <dialog id="dialogue-modif-repas">
-      <h2 id="titre-modif-repas"></h2>
+      <div class="entete-fenetre">
+        <h2 id="titre-modif-repas"></h2>
+        <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+      </div>
       <p id="info-modif-repas" class="legende"></p>
       <label>👥 Personnes <input id="personnes-modif" type="number" min="1" inputmode="numeric"></label>
       <div class="actions">
         <button type="button" id="btn-supprimer-repas" class="btn-danger">Retirer</button>
-        <button type="button" id="btn-annuler-modif" class="btn-secondaire">Annuler</button>
+        <button type="button" data-fermer class="btn-secondaire">Annuler</button>
         <button type="button" id="btn-enregistrer-modif" class="btn-principal">Enregistrer</button>
+      </div>
+    </dialog>
+
+    <!-- Fenêtre : choisir le rayon d'un produit (s'ouvre par-dessus le produit) -->
+    <dialog id="dialogue-rayon" data-sans-confirmation>
+      <div class="entete-fenetre">
+        <h2>Choisir un rayon</h2>
+        <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+      </div>
+      <input type="search" id="recherche-rayon" placeholder="🔍 Rechercher un rayon" autocomplete="off">
+      <div id="choix-rayons"></div>
+    </dialog>
+
+    <!-- Fenêtre : question ou message (voir js/fenetres.js) -->
+    <dialog id="dialogue-message" data-sans-confirmation>
+      <div class="entete-fenetre">
+        <h2 id="titre-message"></h2>
+        <button type="button" class="btn-fermer" data-fermer aria-label="Fermer">✕</button>
+      </div>
+      <p id="texte-message"></p>
+      <div class="actions">
+        <button type="button" id="btn-message-non" class="btn-secondaire" data-fermer></button>
+        <button type="button" id="btn-message-oui" class="btn-principal"></button>
       </div>
     </dialog>
 
@@ -189,6 +230,7 @@
     </nav>
 
     <script src="js/outils.js"></script>
+    <script src="js/fenetres.js"></script>
     <script src="js/donnees-initiales.js"></script>
     <script src="js/store.js"></script>
     <script src="js/produits.js"></script>

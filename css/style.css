@@ -109,25 +109,71 @@ button { font-family: inherit; }
 .badges { font-size: 1.1rem; }
 
 /* ---------- Fenêtre de formulaire ---------- */
+/* Un panneau collé en bas de l'écran : les boutons sont près du pouce */
 dialog {
-  border: none; border-radius: 16px; padding: 20px;
-  width: min(92vw, 420px); margin: auto;
+  border: none; border-radius: 20px 20px 0 0; padding: 0 20px;
+  width: 100%; max-width: 600px; margin: auto auto 0;
+  color: var(--texte); background: var(--blanc);
+}
+/* Sur ordinateur, on garde une fenêtre au milieu */
+@media (min-width: 700px) {
+  dialog { margin: auto; max-width: 480px; border-radius: 20px; }
+}
+/* Le titre et les boutons restent visibles quand on fait défiler le contenu */
+.entete-fenetre {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -20px; padding: 14px 12px 10px 20px; background: var(--blanc);
+}
+.btn-fermer {
+  flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 50%;
+  background: #F3F4F6; color: var(--texte); font-size: 1.1rem; cursor: pointer;
 }
 /* Fenêtre ouverte : la page derrière ne défile plus… */
 html:has(dialog[open]) { overflow: hidden; }
 /* …même quand on arrive au bout de la fenêtre ou d'une liste à l'intérieur */
 dialog { overscroll-behavior: contain; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
-dialog h2 { margin-bottom: 16px; font-size: 1.2rem; }
+dialog h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
 dialog label { display: block; margin-bottom: 12px; font-size: 0.9rem; font-weight: 600; }
-dialog input:not([type="checkbox"]), dialog select {
+dialog input:not([type="checkbox"]) {
+  background: var(--blanc); color: var(--texte);
   display: block; width: 100%; margin-top: 4px; padding: 10px;
   border: 1px solid #D1D5DB; border-radius: 10px;
   font-size: 1rem; font-weight: normal;
 }
-dialog label.case { display: flex; align-items: center; gap: 8px; font-weight: normal; }
-dialog label.case input { width: 20px; height: 20px; accent-color: var(--orange); }
-.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.actions {
+  position: sticky; bottom: 0; z-index: 2;
+  display: flex; gap: 8px; justify-content: flex-end;
+  margin: 8px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--blanc);
+}
+.btn-principal.danger { background: #DC2626; }
+#texte-message { white-space: pre-line; line-height: 1.5; }
+
+/* Clavier ouvert : il reste peu de hauteur, on masque la barre d'onglets */
+@media (orientation: portrait) and (max-height: 500px) {
+  .barre-onglets { display: none; }
+}
+
+/* ---------- Choix du rayon ---------- */
+.champ-choix {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 12px; padding: 10px; text-align: left; font-size: 1rem;
+  background: var(--blanc); color: var(--texte);
+  border: 1px solid #D1D5DB; border-radius: 10px; cursor: pointer;
+}
+.champ-choix::after { content: "▾"; color: var(--orange-fonce); }
+/* Hauteur fixe : le panneau ne saute pas pendant qu'on tape une recherche */
+#dialogue-rayon { height: 85vh; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.choix-rayon {
+  width: 100%; display: flex; justify-content: space-between;
+  padding: 12px; margin-top: 6px; text-align: left; font-size: 1rem;
+  background: var(--blanc); color: var(--texte);
+  border: 1px solid #E5E7EB; border-radius: 10px; cursor: pointer;
+}
+.choix-rayon.active { border-color: var(--orange); background: var(--orange-clair); font-weight: 600; }
+.choix-rayon.active::after { content: "✓"; color: var(--orange-fonce); }
 
 /* ---------- Page Recettes ---------- */
 .filtres { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
@@ -163,7 +209,7 @@ dialog textarea {
 /* Catégories sous forme de pastilles cliquables */
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 dialog label.puce-case { display: inline-block; margin: 0; font-weight: normal; }
-.puce-case input { display: none; }
+dialog .puce-case input { display: none; }
 .puce-case span {
   display: inline-block; border: 1px solid #D1D5DB; border-radius: 999px;
   padding: 6px 10px; font-size: 0.85rem; cursor: pointer;
@@ -218,7 +264,7 @@ dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; pad
 
 /* ---------- Fenêtres du planning ---------- */
 .onglets-ajout { display: flex; gap: 6px; margin-bottom: 12px; }
-.choix { display: flex; flex-direction: column; gap: 6px; max-height: 45vh; overflow-y: auto; }
+.choix { display: flex; flex-direction: column; gap: 6px; min-height: 25vh; max-height: 45vh; overflow-y: auto; }
 .choix-recette {
   text-align: left; background: var(--blanc); color: var(--texte);
   border: 1px solid #E5E7EB; border-radius: 10px;
