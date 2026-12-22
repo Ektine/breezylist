@@ -93,8 +93,9 @@ button { font-family: inherit; }
 
 /* ---------- Page Produits ---------- */
 .barre-outils { display: flex; gap: 8px; margin-bottom: 8px; }
+.barre-outils button { flex-shrink: 0; white-space: nowrap; } /* toujours sur une seule ligne */
 .barre-outils input {
-  flex: 1; padding: 10px 12px; font-size: 1rem;
+  flex: 1; min-width: 0; /* c'est la recherche qui se réduit, pas le bouton */ padding: 10px 12px; font-size: 1rem;
   border: 1px solid #D1D5DB; border-radius: 10px;
 }
 .legende { font-size: 0.8rem; color: var(--gris); margin-bottom: 8px; }

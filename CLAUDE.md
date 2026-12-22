@@ -78,11 +78,11 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
 
 À faire aussi : bouton « Dupliquer une recette ».
 
-### Étape 9 : questions encore ouvertes
+### Étape 9 : décisions
 
-1. Un compte partagé pour la famille, ou un compte par personne ?
-2. Repartir de zéro, ou importer la sauvegarde JSON ?
-3. Synchronisation instantanée, ou à la réouverture de l'appli ?
+1. Un compte par personne, données communes à toute la famille.
+2. La sauvegarde JSON est importée une seule fois, sans bouton dans l'appli.
+3. Synchronisation instantanée entre les téléphones.
 
 Contraintes : région UE, RLS activé sur toutes les tables, seule la clé publique dans le code
 (jamais la clé secrète / `service_role`), et la liste doit rester utilisable sans réseau au magasin.
