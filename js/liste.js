@@ -221,10 +221,26 @@ function decocherArticle(article) {
   });
 }
 
-async function basculerCoche(produitId) {
+async function basculerCoche(produitId, ligneHtml = null) {
   const article = articles.find((a) => a.produit.id === produitId);
-  await (article.coche ? decocherArticle(article) : cocherArticle(article));
+  if (article.coche) {
+    await decocherArticle(article);
+  } else {
+    await cocherArticle(article); // on enregistre d'abord : l'animation n'est que visuelle
+    if (ligneHtml) await animerVersChariot(ligneHtml);
+  }
   await rechargerListe();
+}
+
+// La case se remplit de vert, puis la ligne glisse et se replie
+async function animerVersChariot(ligneHtml) {
+  ligneHtml.querySelector(".case-ronde").textContent = "✓";
+  ligneHtml.style.setProperty("--hauteur", `${ligneHtml.offsetHeight}px`);
+  ligneHtml.classList.add("part-chariot");
+  // allSettled : on continue aussi si l'animation est interrompue (ou désactivée)
+  const fin = Promise.allSettled(ligneHtml.getAnimations({ subtree: true }).map((a) => a.finished));
+  // Sécurité : après 0,8 s on continue quoi qu'il arrive, la liste doit toujours se mettre à jour
+  await Promise.race([fin, new Promise((continuer) => setTimeout(continuer, 800))]);
 }
 
 function ouvrirArticle(article) {
@@ -290,8 +306,11 @@ for (const id of ["articles-liste", "articles-chariot"]) {
   document.getElementById(id).addEventListener("click", (evenement) => {
     const bouton = evenement.target.closest("[data-action]");
     if (!bouton) return;
-    const produitId = bouton.closest(".article").dataset.id;
-    if (bouton.dataset.action === "cocher") basculerCoche(produitId);
+    const ligneHtml = bouton.closest(".article");
+    // Déjà en train de partir vers le chariot : on ignore un 2e toucher
+    if (ligneHtml.classList.contains("part-chariot")) return;
+    const produitId = ligneHtml.dataset.id;
+    if (bouton.dataset.action === "cocher") basculerCoche(produitId, ligneHtml);
     else ouvrirArticle(articles.find((a) => a.produit.id === produitId));
   });
 }

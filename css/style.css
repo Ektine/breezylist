@@ -27,12 +27,13 @@ body {
   z-index: 10;
   background: var(--orange);
   color: var(--blanc);
-  padding: 16px 20px;
+  /* env(…) = place prise par le téléphone : caméra, barre de gestes… (0 s'il n'y en a pas) */
+  padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 .entete h1 { font-size: 1.3rem; }
 
-main { padding: 16px; max-width: 600px; margin: 0 auto; }
+main { padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); max-width: 600px; margin: 0 auto; }
 
 /* Par défaut, les pages sont cachées. Seule la page "active" s'affiche */
 .page { display: none; }
@@ -363,3 +364,47 @@ dialog label.choix-achat input {
 /* Masque la barre de défilement des pastilles ⭐ (on fait défiler au doigt) */
 .filtres { scrollbar-width: none; }
 .filtres::-webkit-scrollbar { display: none; }
+
+/* ---------- Animations : courtes, pour accompagner le geste sans faire attendre ---------- */
+
+/* Boutons : ils s'enfoncent légèrement sous le doigt */
+button { transition: scale 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+button:active { scale: 0.96; }
+
+/* Pastilles et choix : la couleur change en douceur */
+.puce, .puce-case span, .choix-achat, .onglet { transition: background-color 0.15s, color 0.15s, border-color 0.15s, scale 0.12s; }
+
+/* Changement de page : fondu, avec un léger glissement vers le haut */
+.page.active { animation: apparition 0.2s ease-out; }
+@keyframes apparition { from { opacity: 0; translate: 0 8px; } }
+
+/* Fenêtres : elles glissent depuis le bas, et y repartent.
+   "allow-discrete" garde la fenêtre affichée le temps qu'elle finisse de sortir */
+dialog {
+  translate: 0 100%;
+  pointer-events: none; /* pendant la sortie, un 2e toucher ne doit rien déclencher */
+  transition: translate 0.22s ease-out, overlay 0.22s allow-discrete, display 0.22s allow-discrete;
+}
+dialog[open] { translate: 0 0; pointer-events: auto; }
+dialog::backdrop { opacity: 0; transition: opacity 0.22s, overlay 0.22s allow-discrete, display 0.22s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+/* Le point de départ de l'animation à l'ouverture */
+@starting-style {
+  dialog[open] { translate: 0 100%; }
+  dialog[open]::backdrop { opacity: 0; }
+}
+
+/* Article coché : la case devient verte, puis la ligne part vers le chariot */
+.article.part-chariot { overflow: hidden; pointer-events: none; animation: part-chariot 0.25s ease-in 0.2s forwards; }
+.article.part-chariot .case-ronde { background: #16A34A; border-color: #16A34A; animation: coche 0.2s ease-out; }
+@keyframes coche { 50% { scale: 1.3; } }
+@keyframes part-chariot {
+  from { height: var(--hauteur); }
+  60% { height: var(--hauteur); opacity: 0; translate: 40px 0; }
+  to { height: 0; margin-bottom: 0; opacity: 0; translate: 40px 0; }
+}
+
+/* Téléphone réglé pour réduire les animations : on les coupe toutes */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
+}
