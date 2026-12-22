@@ -35,7 +35,8 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 - `produits` : id, nom, rayonId, unite, marque (facultative), achat
 - `recettes` : id, nom, portions, categories[], notes, ingredients[{ produitId, quantite }]
 - `planning` : id, date (AAAA-MM-JJ), repas (midi/soir), personnes, recetteId, restesDe
-- `liste` : id, semaine, produitId, manuel, quantiteManuelle, marque, coche
+- `liste` : id, semaine, produitId, manuel, quantiteManuelle, marque, coche,
+  quantiteAchetee (null = inconnue), sansQuantiteAchetes
 
 ## Règles métier (déjà décidées, ne pas changer sans demander)
 
@@ -48,6 +49,7 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 - `achat` : `recette` (selon les plats), `regulier` (+ pastille d'ajout rapide),
   `placard` (jamais ajouté seul, affiché dans « À vérifier dans le placard »).
 - La marque du produit n'est qu'une suggestion, modifiable sur chaque ligne de la liste.
+- Si le besoin d'un article coché augmente, il revient à acheter avec seulement le manque (« Déjà pris : … »).
 - « Courses terminées » coche tout, après un message d'avertissement. Rien n'est supprimé.
 - L'historique du planning est conservé (il sert à « Pas mangé depuis… » et à « Inspire-moi »).
 - Une recette est un conteneur de produits : pas d'étapes de préparation, pas de photo.
@@ -61,12 +63,13 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 ## Avancement
 
 - [x] Étapes 0 à 7 : environnement, besoins, modèle, squelette, produits, recettes, planning, liste
-- [ ] Étape 8 : PWA, pluriel des unités, GitHub Pages (code fourni, état à vérifier dans le dépôt)
+- [x] Corrections après l'étape 7, logo définitif (`icons/`)
+- [ ] Étape 8 : PWA (`sw.js`, manifeste), pluriel des unités, export / import JSON, GitHub Pages (pas commencée)
 - [ ] Étape 9 : Supabase (synchronisation, connexion, sécurité)
 - [ ] Étape 10 : mise en service pour la famille
 - [ ] Étape 11 : sauvegardes automatiques + requête régulière contre la mise en pause de Supabase
 
-À faire aussi : logo définitif (3 fichiers dans `icons/`), bouton « Dupliquer une recette ».
+À faire aussi : bouton « Dupliquer une recette ».
 
 ### Étape 9 : questions encore ouvertes
 

@@ -16,6 +16,7 @@ function afficherPage(nomPage) {
   onglets.forEach((onglet) => onglet.classList.toggle("active", onglet.dataset.page === nomPage));
   titrePage.textContent = TITRES[nomPage];
   localStorage.setItem("ongletActif", nomPage); // mémorise le dernier onglet ouvert
+  actualiserSemaine();
   if (nomPage === "planning") rechargerPlanning();
   if (nomPage === "liste") rechargerListe();
 }
@@ -23,6 +24,13 @@ function afficherPage(nomPage) {
 // Quand on touche un onglet, on affiche sa page
 onglets.forEach((onglet) => {
   onglet.addEventListener("click", () => afficherPage(onglet.dataset.page));
+});
+
+// Quand on revient sur l'appli (téléphone rallumé, autre appli fermée), on rafraîchit la page.
+// Sauf si une fenêtre est ouverte, pour ne pas changer de semaine en pleine saisie
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || document.querySelector("dialog[open]")) return;
+  afficherPage(document.querySelector(".page.active").id);
 });
 
 // Au démarrage, on rouvre le dernier onglet utilisé (ou le planning par défaut)

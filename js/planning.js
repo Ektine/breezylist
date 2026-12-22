@@ -20,7 +20,18 @@ function calculerDebutSemaine(iso) {
 }
 
 // "+1 jour" : le vendredi, on ouvre directement la semaine qui commence le lendemain
-let debutSemaine = calculerDebutSemaine(ajouterJours(aujourdhui(), 1));
+const calculerSemaineParDefaut = () => calculerDebutSemaine(ajouterJours(aujourdhui(), 1));
+let semaineParDefaut = calculerSemaineParDefaut();
+let debutSemaine = semaineParDefaut;
+
+// Si l'appli est restée ouverte plusieurs jours, on passe à la nouvelle semaine.
+// Sinon on ne touche à rien : l'utilisateur a pu choisir une autre semaine avec ◀ ▶
+function actualiserSemaine() {
+  const nouvelle = calculerSemaineParDefaut();
+  if (nouvelle === semaineParDefaut) return;
+  semaineParDefaut = nouvelle;
+  debutSemaine = nouvelle;
+}
 
 // ========== Petites fonctions utiles ==========
 
@@ -235,8 +246,14 @@ document.querySelector(".onglets-ajout").addEventListener("click", (evenement) =
 document.getElementById("recherche-repas").addEventListener("input", afficherChoixRecettes);
 
 document.getElementById("btn-inspire").addEventListener("click", () => {
-  suggestionId = tirerSuggestion();
-  if (!suggestionId) return alert("Ajoute d'abord quelques recettes !");
+  if (recettesPlanning.length === 0) return alert("Ajoute d'abord quelques recettes !");
+  const nouvelleSuggestion = tirerSuggestion();
+  if (!nouvelleSuggestion) {
+    return alert(suggestionId
+      ? "Pas d'autre idée : toutes les autres recettes sont déjà prévues cette semaine."
+      : "Toutes tes recettes sont déjà prévues cette semaine !");
+  }
+  suggestionId = nouvelleSuggestion;
   document.getElementById("recherche-repas").value = "";
   afficherChoixRecettes();
   document.getElementById("choix-recettes").scrollTop = 0;

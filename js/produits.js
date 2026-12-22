@@ -105,6 +105,19 @@ document.getElementById("liste-produits").addEventListener("click", (evenement) 
 
 formProduit.addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
+
+  // Changer l'unité ne convertit pas les quantités des recettes : on prévient avant
+  if (produitEnCours && produitEnCours.unite !== champs.unite.value) {
+    const concernees = await store.recettesAvecProduit(produitEnCours.id);
+    if (concernees.length > 0) {
+      const message =
+        `⚠️ Changer l'unité de « ${produitEnCours.nom} » (${produitEnCours.unite} → ${champs.unite.value}) ?\n\n` +
+        "Les quantités ne seront pas converties. Pense à les corriger dans : " +
+        `${concernees.map((r) => r.nom).join(", ")}.`;
+      if (!confirm(message)) return;
+    }
+  }
+
   const produitEnregistre = await store.enregistrerProduit({
     id: produitEnCours?.id,
     nom: champs.nom.value.trim(),

@@ -25,6 +25,13 @@ function migrer(donnees) {
     delete produit.courant;
   }
   donnees.liste ??= []; // crée la table si elle n'existe pas
+
+  // Corrections après l'étape 7 : on mémorise ce qui a déjà été acheté.
+  // null = inconnu (ligne cochée avant cette version) : elle reste simplement cochée
+  for (const ligne of donnees.liste) {
+    ligne.quantiteAchetee ??= null;
+    ligne.sansQuantiteAchetes ??= 0;
+  }
 }
 
 function ecrireDonnees(donnees) {
@@ -76,10 +83,14 @@ const store = {
     return enregistrerDans("produits", produit);
   },
   
+  // Les recettes qui contiennent ce produit
+  async recettesAvecProduit(id) {
+    return lireDonnees().recettes.filter((r) => r.ingredients.some((i) => i.produitId === id));
+  },
+
   async supprimerProduit(id) {
     // Sécurité : on refuse de supprimer un produit utilisé dans une recette
-    const utilisees = lireDonnees().recettes.filter((r) =>
-      r.ingredients.some((i) => i.produitId === id));
+    const utilisees = await store.recettesAvecProduit(id);
     if (utilisees.length > 0) {
       throw new Error(`Impossible : ce produit est utilisé dans ${utilisees.map((r) => r.nom).join(", ")}.`);
     }
@@ -92,6 +103,14 @@ const store = {
   },
   async enregistrerRecette(recette) {
     return enregistrerDans("recettes", recette);
+  },
+  // Ce qui disparaîtrait du planning en supprimant la recette (pour avertir avant)
+  async impactSuppressionRecette(id) {
+    const { planning } = lireDonnees();
+    const repas = planning.filter((e) => e.recetteId === id);
+    const ids = repas.map((e) => e.id);
+    const restesAVenir = planning.filter((e) => ids.includes(e.restesDe) && e.date >= aujourdhui());
+    return { repas: repas.length, restesAVenir: restesAVenir.length };
   },
   async supprimerRecette(id) {
   const donnees = lireDonnees();
@@ -125,7 +144,10 @@ const store = {
 
   // --- Liste de courses ---
   // Une ligne mémorise ce qui ne se calcule pas : case cochée, marque, ajout manuel
-  // { id, semaine, produitId, manuel, quantiteManuelle, marque, coche }
+  // { id, semaine, produitId, manuel, quantiteManuelle, marque, coche,
+  //   quantiteAchetee, sansQuantiteAchetes }
+  // Les deux derniers retiennent le besoin au moment où l'article a été coché :
+  // si le besoin augmente ensuite, on sait combien il manque.
   async listerListe(semaine) {
     return lireDonnees().liste.filter((l) => l.semaine === semaine);
   },

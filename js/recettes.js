@@ -216,7 +216,13 @@ formRecette.addEventListener("submit", async (evenement) => {
 });
 
 document.getElementById("btn-supprimer-recette").addEventListener("click", async () => {
-  if (!confirm(`Supprimer la recette « ${recetteEnCours.nom} » ?`)) return;
+  const { repas, restesAVenir } = await store.impactSuppressionRecette(recetteEnCours.id);
+  let message = `Supprimer la recette « ${recetteEnCours.nom} » ?`;
+  if (repas > 0) {
+    message += `\n\n⚠️ Elle est ${repas} fois dans le planning : ces repas seront aussi effacés de l'historique.`;
+  }
+  if (restesAVenir > 0) message += `\n\n⚠️ Les restes prévus dans les prochains jours seront retirés.`;
+  if (!confirm(message)) return;
   try {
     await store.supprimerRecette(recetteEnCours.id);
   } catch (erreur) {

@@ -18,6 +18,7 @@ const suggestionsListe = document.getElementById("suggestions-liste");
 // Pour chaque plat cuisiné : quantité × (personnes + personnes des restes) ÷ portions
 function calculerBesoins() {
   const finSemaine = ajouterJours(debutSemaine, 6);
+  // sansQuantite = nombre de plats qui utilisent le produit sans préciser de quantité
   const besoins = new Map(); // produitId → { quantite, sansQuantite, recettes }
   const plats = entrees.filter((e) => !e.restesDe && e.date >= debutSemaine && e.date <= finSemaine);
 
@@ -31,15 +32,22 @@ function calculerBesoins() {
 
     for (const ingredient of recette.ingredients) {
       if (!besoins.has(ingredient.produitId)) {
-        besoins.set(ingredient.produitId, { quantite: 0, sansQuantite: false, recettes: new Set() });
+        besoins.set(ingredient.produitId, { quantite: 0, sansQuantite: 0, recettes: new Set() });
       }
       const besoin = besoins.get(ingredient.produitId);
-      if (ingredient.quantite == null) besoin.sansQuantite = true;
+      if (ingredient.quantite == null) besoin.sansQuantite++;
       else besoin.quantite += ingredient.quantite * facteur;
       besoin.recettes.add(recette.nom);
     }
   }
   return besoins;
+}
+
+// L'ordinateur calcule parfois 12,000000001 au lieu de 12 : on nettoie ces poussières
+// AVANT d'arrondir au-dessus, sinon on achèterait une unité de trop
+function arrondirQuantite(quantite, unite) {
+  const propre = Math.round(quantite * 1000) / 1000;
+  return UNITES_ENTIERES.includes(unite) ? Math.ceil(propre) : propre;
 }
 
 // Fusionne le calcul et les lignes enregistrées
@@ -61,16 +69,26 @@ function construireArticles(besoins) {
       continue;
     }
 
-    let quantite = (besoin?.quantite ?? 0) + (ligne?.quantiteManuelle ?? 0);
-    if (UNITES_ENTIERES.includes(produit.unite)) quantite = Math.ceil(quantite);
+    const total = arrondirQuantite((besoin?.quantite ?? 0) + (ligne?.quantiteManuelle ?? 0), produit.unite);
+    const sansQuantite = besoin?.sansQuantite ?? 0;
+
+    // Le besoin a-t-il augmenté depuis que l'article a été coché ?
+    const dejaAchete = ligne?.quantiteAchetee ?? 0;
+    const manque = arrondirQuantite(Math.max(0, total - dejaAchete), produit.unite);
+    const besoinAugmente = ligne?.quantiteAchetee != null &&
+      (manque > 0 || sansQuantite > ligne.sansQuantiteAchetes);
+    const coche = Boolean(ligne?.coche) && !besoinAugmente;
 
     articles.push({
       produit,
       ligne,
-      quantite,
+      total,
+      sansQuantite,
+      dejaAchete,
+      quantite: coche ? total : manque, // à acheter : seulement ce qui manque
       recettes: besoin ? [...besoin.recettes] : [],
       marque: ligne?.marque ?? produit.marque, // la marque habituelle sert de suggestion
-      coche: ligne?.coche ?? false,
+      coche,
     });
   }
 }
@@ -87,14 +105,17 @@ async function rechargerListe() {
 
 // ========== Affichage ==========
 
-function texteQuantite(article) {
-  if (article.quantite <= 0) return "";
-  const nombre = article.quantite.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
-  return `${nombre} ${article.produit.unite}`;
+function texteQuantite(quantite, unite) {
+  if (quantite <= 0) return "";
+  const nombre = quantite.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  return `${nombre} ${unite}`;
 }
 
 function ligneArticle(article) {
-  const details = [article.marque, article.recettes.join(", ")].filter(Boolean).map(echapper).join(" · ");
+  const { unite } = article.produit;
+  const dejaPris = !article.coche && article.dejaAchete > 0
+    ? `Déjà pris : ${texteQuantite(article.dejaAchete, unite)}` : "";
+  const details = [dejaPris, article.marque, article.recettes.join(", ")].filter(Boolean).map(echapper).join(" · ");
   return `
     <div class="article ${article.coche ? "coche" : ""}" data-id="${article.produit.id}">
       <button class="zone-coche" data-action="cocher">
@@ -103,7 +124,7 @@ function ligneArticle(article) {
           <strong>${echapper(article.produit.nom)}</strong>
           ${details ? `<small>${details}</small>` : ""}
         </span>
-        <span class="quantite">${echapper(texteQuantite(article))}</span>
+        <span class="quantite">${echapper(texteQuantite(article.quantite, unite))}</span>
       </button>
       <button class="btn-editer" data-action="editer" aria-label="Modifier">✏️</button>
     </div>`;
@@ -175,15 +196,36 @@ function ligneOuNouvelle(article) {
 async function ajouterManuel(produitId) {
   const ligne = lignesListe.find((l) => l.produitId === produitId);
   await store.enregistrerLigne({
-    ...(ligne ?? { semaine: debutSemaine, produitId, quantiteManuelle: null, coche: false }),
+    ...(ligne ?? { semaine: debutSemaine, produitId, quantiteManuelle: null }),
     manuel: true,
+    coche: false, // déjà dans le chariot ? on le remet à acheter
   });
   await rechargerListe();
 }
 
+// Coche un article en retenant ce qui a été acheté (pour calculer un manque plus tard)
+function cocherArticle(article) {
+  return store.enregistrerLigne({
+    ...ligneOuNouvelle(article),
+    coche: true,
+    quantiteAchetee: Math.max(article.total, article.dejaAchete),
+    sansQuantiteAchetes: article.sansQuantite,
+  });
+}
+
+// Décocher = « finalement je ne l'ai pas » : on oublie ce qui avait été acheté
+function decocherArticle(article) {
+  return store.enregistrerLigne({
+    ...ligneOuNouvelle(article),
+    coche: false,
+    quantiteAchetee: null,
+    sansQuantiteAchetes: 0,
+  });
+}
+
 async function basculerCoche(produitId) {
   const article = articles.find((a) => a.produit.id === produitId);
-  await store.enregistrerLigne({ ...ligneOuNouvelle(article), coche: !article.coche });
+  await (article.coche ? decocherArticle(article) : cocherArticle(article));
   await rechargerListe();
 }
 
@@ -195,8 +237,10 @@ function ouvrirArticle(article) {
   document.getElementById("marque-article").value = article.marque ?? "";
   document.getElementById("quantite-article").value = article.ligne?.quantiteManuelle ?? "";
   document.getElementById("unite-article").textContent = `(${article.produit.unite})`;
-  // On ne retire pas un produit venant d'une recette : il faut retirer le plat du planning
-  document.getElementById("btn-retirer-article").hidden = article.recettes.length > 0;
+  // On ne retire pas un produit venant d'une recette : il faut retirer le plat du planning.
+  // Exception 🏠 : il a été ajouté à la main, le retirer le renvoie dans « À vérifier »
+  document.getElementById("btn-retirer-article").hidden =
+    article.recettes.length > 0 && article.produit.achat !== "placard";
   dialogueArticle.showModal();
 }
 
@@ -283,7 +327,7 @@ document.getElementById("btn-courses-terminees").addEventListener("click", async
     "Si vous ajoutez ensuite un plat au planning, ses produits apparaîtront normalement dans la liste.";
   if (!confirm(message)) return;
   for (const article of articles.filter((a) => !a.coche)) {
-    await store.enregistrerLigne({ ...ligneOuNouvelle(article), coche: true });
+    await cocherArticle(article);
   }
   await rechargerListe();
 });
