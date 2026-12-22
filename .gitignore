@@ -1,0 +1,5 @@
+# Le dépôt est public : les sauvegardes de données ne doivent jamais y aller
+*.json
+
+# Réglages personnels de Claude Code
+.claude/

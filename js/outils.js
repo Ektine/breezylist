@@ -12,6 +12,16 @@ function echapper(texte) {
   return div.innerHTML;
 }
 
+// ---------- Unités ----------
+// Les unités qui se comptent : arrondies au-dessus dans la liste, et accordées au pluriel
+const UNITES_ENTIERES = ["pièce", "tranche", "sachet", "paquet", "boîte", "botte", "pot"];
+
+// "pièce" devient "pièces" à partir de 2 (en français, 1,5 reste au singulier).
+// Les autres unités (g, kg, c. à soupe…) ne changent jamais
+function accorderUnite(quantite, unite) {
+  return quantite >= 2 && UNITES_ENTIERES.includes(unite) ? unite + "s" : unite;
+}
+
 // ---------- Dates ----------
 // Les dates sont stockées en texte "AAAA-MM-JJ" (ex. "2026-11-28") :
 // c'est lisible, ça se trie dans le bon ordre et Supabase le comprendra.

@@ -27,7 +27,8 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 | `js/outils.js` | Texte, dates ISO, pluriel des unités |
 | `js/produits.js`, `recettes.js`, `planning.js`, `liste.js` | Une page chacun |
 | `js/app.js` | Onglets, démarrage, service worker |
-| `sw.js` | Hors ligne. Tout nouveau fichier doit être ajouté à `FICHIERS` |
+| `sw.js` | Hors ligne. Tout nouveau fichier doit être ajouté à `FICHIERS`. Augmenter `VERSION` avant chaque `git push`, sinon les téléphones gardent l'ancienne version |
+| `manifest.webmanifest` | Nom, couleurs et icônes de l'appli installée |
 
 ## Données (localStorage, clé `breezylist-donnees`)
 
@@ -58,13 +59,15 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 
 - Ne jamais effacer ni renommer la clé `breezylist-donnees`.
 - Si le format des données change, compléter `migrer()` dans `store.js` pour convertir l'existant.
+- Commits avec l'adresse anonyme GitHub (réglée dans ce dépôt), jamais l'adresse personnelle.
 - Le dépôt est public : jamais de mot de passe, de clé secrète ni de sauvegarde JSON dans Git.
 
 ## Avancement
 
 - [x] Étapes 0 à 7 : environnement, besoins, modèle, squelette, produits, recettes, planning, liste
 - [x] Corrections après l'étape 7, logo définitif (`icons/`)
-- [ ] Étape 8 : PWA (`sw.js`, manifeste), pluriel des unités, export / import JSON, GitHub Pages (pas commencée)
+- [ ] Étape 8 : PWA (`sw.js`, manifeste), pluriel des unités : fait. Reste la mise en ligne sur GitHub Pages (dépôt `breezylist`)
+  - Décidé : pas d'export / import JSON dans l'appli (import unique à l'étape 9, sauvegardes à l'étape 11)
 - [ ] Étape 9 : Supabase (synchronisation, connexion, sécurité)
 - [ ] Étape 10 : mise en service pour la famille
 - [ ] Étape 11 : sauvegardes automatiques + requête régulière contre la mise en pause de Supabase

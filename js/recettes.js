@@ -80,7 +80,7 @@ function afficherIngredients() {
         <span class="nom-ingredient">${echapper(produit ? produit.nom : "Produit supprimé")}</span>
         <input type="number" class="qte-ingredient" data-index="${index}"
                value="${ingredient.quantite ?? ""}" min="0" step="any" inputmode="decimal" placeholder="Qté">
-        <span class="unite-ingredient">${echapper(produit ? produit.unite : "")}</span>
+        <span class="unite-ingredient">${echapper(produit ? accorderUnite(ingredient.quantite, produit.unite) : "")}</span>
         <button type="button" class="btn-retirer" data-index="${index}" aria-label="Retirer">✕</button>
       </div>`;
   }).join("");
@@ -180,7 +180,14 @@ const listeIngredients = document.getElementById("ingredients-recette");
 listeIngredients.addEventListener("input", (evenement) => {
   const champ = evenement.target;
   if (!champ.classList.contains("qte-ingredient")) return;
-  ingredientsEnCours[champ.dataset.index].quantite = champ.value === "" ? null : Number(champ.value);
+  const ingredient = ingredientsEnCours[champ.dataset.index];
+  ingredient.quantite = champ.value === "" ? null : Number(champ.value);
+  // L'unité à côté passe au pluriel (ou au singulier) pendant la frappe
+  const produit = produitsCatalogue.find((p) => p.id === ingredient.produitId);
+  if (produit) {
+    champ.parentElement.querySelector(".unite-ingredient").textContent =
+      accorderUnite(ingredient.quantite, produit.unite);
+  }
 });
 
 listeIngredients.addEventListener("click", (evenement) => {

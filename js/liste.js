@@ -1,8 +1,6 @@
 // Page Liste : calculée en direct à partir du planning de la semaine affichée.
 // Elle réutilise "debutSemaine", "entrees" et "recettesPlanning" de planning.js.
 
-const UNITES_ENTIERES = ["pièce", "tranche", "sachet", "paquet", "boîte", "botte", "pot"];
-
 let lignesListe = [];   // ce qui est enregistré : cases cochées, marques, ajouts manuels
 let produitsListe = [];
 let rayonsListe = [];
@@ -108,7 +106,7 @@ async function rechargerListe() {
 function texteQuantite(quantite, unite) {
   if (quantite <= 0) return "";
   const nombre = quantite.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
-  return `${nombre} ${unite}`;
+  return `${nombre} ${accorderUnite(quantite, unite)}`;
 }
 
 function ligneArticle(article) {

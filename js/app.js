@@ -38,3 +38,9 @@ afficherPage(localStorage.getItem("ongletActif") || "planning");
 
 initialiserProduits();
 initialiserRecettes();
+
+// Installe le service worker, qui permet d'ouvrir l'appli sans réseau (voir sw.js)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .catch((erreur) => console.warn("Hors ligne indisponible :", erreur));
+}
