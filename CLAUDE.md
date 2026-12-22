@@ -31,6 +31,9 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 | `sw.js` | Hors ligne. Tout nouveau fichier doit être ajouté à `FICHIERS`. Augmenter `VERSION` avant chaque `git push`, sinon les téléphones gardent l'ancienne version |
 | `manifest.webmanifest` | Nom, couleurs et icônes de l'appli installée |
 
+Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé aux petites touches
+(aujourd'hui, restes, suggestion 🎲).
+
 ## Données (localStorage, clé `breezylist-donnees`)
 
 - `rayons` : id, nom, parent (sous-rayon) ou null, ordre

@@ -3,7 +3,7 @@
 
 // ⚠️ À augmenter à chaque mise en ligne (v2, v3…) : c'est ce qui déclenche
 // la mise à jour sur les téléphones. Sinon ils gardent l'ancienne version.
-const VERSION = "v2";
+const VERSION = "v3";
 
 const PREFIXE = "breezylist-fichiers-";
 const NOM_CACHE = PREFIXE + VERSION;

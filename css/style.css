@@ -1,5 +1,10 @@
 /* Les couleurs sont définies une seule fois ici : on pourra tout changer d'un coup */
 :root {
+  /* Vert du logo : bandeau, boutons, choix sélectionnés */
+  --vert: #047857;
+  --vert-fonce: #065F46;
+  --vert-clair: #ECFDF5;
+  /* Orange de la carotte : petites touches (aujourd'hui, restes, suggestion 🎲) */
   --orange: #F97316;
   --orange-fonce: #C2410C;
   --orange-clair: #FFF7ED;
@@ -20,12 +25,12 @@ body {
   padding-bottom: calc(var(--hauteur-nav) + env(safe-area-inset-bottom));
 }
 
-/* Bandeau orange qui reste en haut quand on fait défiler */
+/* Bandeau vert qui reste en haut quand on fait défiler */
 .entete {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--orange);
+  background: var(--vert);
   color: var(--blanc);
   /* env(…) = place prise par le téléphone : caméra, barre de gestes… (0 s'il n'y en a pas) */
   padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
@@ -66,12 +71,12 @@ main { padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(sa
   cursor: pointer;
 }
 .onglet .icone { font-size: 1.4rem; }
-.onglet.active { color: var(--orange-fonce); font-weight: 600; }
+.onglet.active { color: var(--vert-fonce); font-weight: 600; }
 
 /* ---------- Boutons ---------- */
 button { font-family: inherit; }
 .btn-principal {
-  background: var(--orange); color: var(--blanc);
+  background: var(--vert); color: var(--blanc);
   border: none; border-radius: 10px; padding: 10px 16px;
   font-size: 1rem; font-weight: 600; cursor: pointer;
 }
@@ -95,7 +100,7 @@ button { font-family: inherit; }
 .legende { font-size: 0.8rem; color: var(--gris); margin-bottom: 8px; }
 
 .rayon {
-  margin: 20px 0 8px; font-size: 1rem; color: var(--orange-fonce);
+  margin: 20px 0 8px; font-size: 1rem; color: var(--vert-fonce);
   text-transform: uppercase; letter-spacing: 0.03em;
 }
 .sous-rayon { margin: 12px 0 6px; font-size: 0.9rem; color: var(--gris); }
@@ -164,7 +169,7 @@ dialog input:not([type="checkbox"]) {
   background: var(--blanc); color: var(--texte);
   border: 1px solid #D1D5DB; border-radius: 10px; cursor: pointer;
 }
-.champ-choix::after { content: "▾"; color: var(--orange-fonce); }
+.champ-choix::after { content: "▾"; color: var(--vert-fonce); }
 /* Hauteur fixe : le panneau ne saute pas pendant qu'on tape une recherche */
 #dialogue-rayon { height: 85vh; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .choix-rayon {
@@ -173,8 +178,8 @@ dialog input:not([type="checkbox"]) {
   background: var(--blanc); color: var(--texte);
   border: 1px solid #E5E7EB; border-radius: 10px; cursor: pointer;
 }
-.choix-rayon.active { border-color: var(--orange); background: var(--orange-clair); font-weight: 600; }
-.choix-rayon.active::after { content: "✓"; color: var(--orange-fonce); }
+.choix-rayon.active { border-color: var(--vert); background: var(--vert-clair); font-weight: 600; }
+.choix-rayon.active::after { content: "✓"; color: var(--vert-fonce); }
 
 /* ---------- Page Recettes ---------- */
 .filtres { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
@@ -183,7 +188,7 @@ dialog input:not([type="checkbox"]) {
   border: 1px solid #D1D5DB; border-radius: 999px;
   padding: 6px 12px; font-size: 0.85rem; cursor: pointer;
 }
-.puce.active { background: var(--orange); border-color: var(--orange); color: var(--blanc); }
+.puce.active { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
 
 .carte-recette {
   background: var(--blanc); border: 1px solid #E5E7EB; border-radius: 12px;
@@ -191,10 +196,10 @@ dialog input:not([type="checkbox"]) {
 }
 .carte-recette strong { display: block; font-size: 1.05rem; }
 .carte-recette small { color: var(--gris); }
-.carte-recette a { display: inline-block; margin-top: 8px; font-size: 0.9rem; color: var(--orange-fonce); }
+.carte-recette a { display: inline-block; margin-top: 8px; font-size: 0.9rem; color: var(--vert-fonce); }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .tag {
-  background: var(--orange-clair); color: var(--orange-fonce);
+  background: var(--vert-clair); color: var(--vert-fonce);
   border-radius: 999px; padding: 2px 8px; font-size: 0.75rem;
 }
 
@@ -215,7 +220,7 @@ dialog .puce-case input { display: none; }
   display: inline-block; border: 1px solid #D1D5DB; border-radius: 999px;
   padding: 6px 10px; font-size: 0.85rem; cursor: pointer;
 }
-.puce-case input:checked + span { background: var(--orange); border-color: var(--orange); color: var(--blanc); }
+.puce-case input:checked + span { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
 
 /* Lignes de produits de la recette */
 .ligne-ingredient {
@@ -233,7 +238,7 @@ dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; pad
 /* Recherche + suggestions de produits */
 .ajout-ingredient { margin: 8px 0 12px; }
 .suggestion small { color: var(--gris); }
-.suggestion.creer { color: var(--orange-fonce); font-weight: 600; }
+.suggestion.creer { color: var(--vert-fonce); font-weight: 600; }
 
 /* ---------- Page Planning ---------- */
 .nav-semaine { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -250,12 +255,12 @@ dialog input.qte-ingredient { display: inline-block; width: 80px; margin: 0; pad
 .contenu-repas { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
 
 .puce-repas {
-  background: var(--orange-clair); color: var(--orange-fonce);
+  background: var(--vert-clair); color: var(--vert-fonce);
   border: none; border-radius: 999px; padding: 6px 12px;
   font-size: 0.9rem; font-weight: 600; cursor: pointer;
 }
 .puce-repas small { font-weight: normal; opacity: 0.8; }
-.puce-repas.restes { background: #ECFDF5; color: #047857; }
+.puce-repas.restes { background: var(--orange-clair); color: var(--orange-fonce); }
 
 .btn-ajout-repas {
   width: 32px; height: 32px; border-radius: 50%;
@@ -283,10 +288,10 @@ dialog label.choix-achat {
 }
 dialog label.choix-achat input {
   display: inline-block; flex-shrink: 0; width: 18px; height: 18px;
-  margin: 3px 0 0; padding: 0; accent-color: var(--orange);
+  margin: 3px 0 0; padding: 0; accent-color: var(--vert);
 }
 .choix-achat small { display: block; font-size: 0.8rem; color: var(--gris); }
-.choix-achat:has(input:checked) { border-color: var(--orange); background: var(--orange-clair); }
+.choix-achat:has(input:checked) { border-color: var(--vert); background: var(--vert-clair); }
 
 /* ---------- Page Liste ---------- */
 #recherche-liste {
@@ -309,10 +314,10 @@ dialog label.choix-achat input {
 }
 .texte-article { flex: 1; }
 .texte-article small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--gris); }
-.quantite { font-weight: 600; color: var(--orange-fonce); white-space: nowrap; }
+.quantite { font-weight: 600; color: var(--vert-fonce); white-space: nowrap; }
 .btn-editer { background: none; border: none; font-size: 1rem; padding: 8px; cursor: pointer; }
 
-.article.coche .case-ronde { background: #16A34A; border-color: #16A34A; }
+.article.coche .case-ronde { background: var(--vert); border-color: var(--vert); }
 .article.coche .texte-article strong,
 .article.coche .quantite { text-decoration: line-through; color: var(--gris); }
 
@@ -356,8 +361,8 @@ dialog label.choix-achat input {
 .suggestion:hover { background: #F9FAFB; }
 .suggestion small { color: var(--gris); font-size: 0.85rem; }
 .suggestion.creer {
-  background: var(--orange-clair);
-  color: var(--orange-fonce);
+  background: var(--vert-clair);
+  color: var(--vert-fonce);
   font-weight: 600;
 }
 
@@ -396,7 +401,7 @@ dialog[open]::backdrop { opacity: 1; }
 
 /* Article coché : la case devient verte, puis la ligne part vers le chariot */
 .article.part-chariot { overflow: hidden; pointer-events: none; animation: part-chariot 0.25s ease-in 0.2s forwards; }
-.article.part-chariot .case-ronde { background: #16A34A; border-color: #16A34A; animation: coche 0.2s ease-out; }
+.article.part-chariot .case-ronde { background: var(--vert); border-color: var(--vert); animation: coche 0.2s ease-out; }
 @keyframes coche { 50% { scale: 1.3; } }
 @keyframes part-chariot {
   from { height: var(--hauteur); }
