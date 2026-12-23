@@ -1,4 +1,4 @@
--- BreezyList : rayons et produits de départ (mêmes que js/donnees-initiales.js)
+-- BreezyList : rayons et produits de départ (liste d'origine de l'appli)
 -- Déjà exécuté dans Supabase. À lancer une seule fois, sinon les produits sont en double.
 
 -- L'ordre = l'ordre du parcours en magasin

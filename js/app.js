@@ -33,8 +33,33 @@ document.addEventListener("visibilitychange", () => {
   afficherPage(document.querySelector(".page.active").id);
 });
 
+// Réaffiche tout quand des changements arrivent des autres téléphones (appelé par synchro.js)
+let rafraichirPlusTard = false;
+async function rafraichirPages() {
+  // On ne touche à rien pendant une saisie : ce sera fait à la fermeture de la fenêtre
+  rafraichirPlusTard = Boolean(document.querySelector("dialog[open]"));
+  if (rafraichirPlusTard) return;
+  // Un article est en train de glisser vers le chariot : on le laisse finir
+  if (document.querySelector(".part-chariot")) return setTimeout(rafraichirPages, 500);
+  await initialiserProduits();
+  await rechargerRecettes();
+  await rechargerPlanning();
+  await rechargerListe();
+}
+document.querySelectorAll("dialog").forEach((dialogue) =>
+  dialogue.addEventListener("close", () => { if (rafraichirPlusTard) rafraichirPages(); }));
+
 // Appelé par connexion.js dès que quelqu'un est connecté
-function ouvrirAppli() {
+async function ouvrirAppli() {
+  const synchro = demarrerSynchro();
+  // Première ouverture sur ce téléphone : il n'y a encore rien à afficher
+  document.body.classList.toggle("chargement", !store.aUneCopie());
+  if (!store.aUneCopie()) {
+    await synchro;
+    while (!store.aUneCopie() && estConnecte()) await new Promise((suite) => setTimeout(suite, 500));
+    document.body.classList.remove("chargement");
+    if (!estConnecte()) return;
+  }
   // On rouvre le dernier onglet utilisé (ou le planning par défaut)
   afficherPage(localStorage.getItem("ongletActif") || "planning");
   initialiserProduits();

@@ -16,14 +16,14 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 ## Technique
 
 - HTML / CSS / JavaScript simples : pas de framework, pas de npm, pas d'étape de build.
-- Test en local : extension Live Server de VS Code. Hébergement prévu : GitHub Pages (dépôt public).
+- Test en local : extension Live Server de VS Code (⚠️ ce sont les vraies données de Supabase). Hébergement prévu : GitHub Pages (dépôt public).
 - Scripts classiques (pas de modules) : l'ordre dans `index.html` compte.
-  `lib/supabase` → `outils` → `fenetres` → `connexion` → `donnees-initiales` → `store` → `produits` → `recettes` → `planning` → `liste` → `app`
+  `lib/supabase` → `outils` → `fenetres` → `connexion` → `store` → `synchro` → `produits` → `recettes` → `planning` → `liste` → `app`
 
 | Fichier | Rôle |
 |---|---|
-| `js/store.js` | SEUL fichier qui accède aux données. Fonctions `async` en prévision de Supabase |
-| `js/donnees-initiales.js` | Rayons et produits du premier lancement |
+| `js/store.js` | SEUL fichier par lequel les pages lisent et modifient les données : copie du téléphone + file des envois |
+| `js/synchro.js` | Échanges avec Supabase : envoie la file, reçoit les changements en direct, message « Hors ligne » |
 | `js/outils.js` | Texte, dates ISO, pluriel des unités |
 | `js/fenetres.js` | Fenêtres : ouverture, fermeture, `demander()` et `informer()` (jamais `confirm` ni `alert`) |
 | `js/connexion.js` | Accès à Supabase (`clientSupabase`), page de connexion, déconnexion. Appelle `ouvrirAppli()` |
@@ -37,7 +37,12 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé aux petites touches
 (aujourd'hui, restes, suggestion 🎲).
 
-## Données (localStorage, clé `breezylist-donnees`)
+## Données
+
+Les vraies données sont dans Supabase. Sur le téléphone (localStorage) :
+`breezylist-copie` (copie complète, `liste` limitée à 6 mois), `breezylist-envois` (modifications
+pas encore envoyées), `breezylist-connexion` (session). `breezylist-donnees` = ancien format, inutilisé.
+
 
 - `rayons` : id, nom, parent (sous-rayon) ou null, ordre
 - `produits` : id, nom, rayonId, unite, marque (facultative), achat
@@ -65,7 +70,10 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
 ## Protection des données
 
 - Ne jamais effacer ni renommer la clé `breezylist-donnees`.
-- Si le format des données change, compléter `migrer()` dans `store.js` pour convertir l'existant.
+- Ne jamais vider `breezylist-envois` sans avoir envoyé son contenu (sauf déconnexion confirmée).
+- Si le format des données change : migration SQL dans Supabase, puis `MODELES` dans `store.js`.
+  Des téléphones peuvent encore avoir l'ancienne version de l'appli : ajouter des colonnes avec une
+  valeur par défaut, ne pas en supprimer ni en renommer.
 - Commits avec l'adresse anonyme GitHub (réglée dans ce dépôt), jamais l'adresse personnelle.
 - Le dépôt est public : jamais de mot de passe, de clé secrète ni de sauvegarde JSON dans Git.
 
@@ -75,10 +83,10 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
 - [x] Corrections après l'étape 7, logo définitif (`icons/`)
 - [x] Étape 8 : PWA, pluriel des unités, en ligne sur https://ektine.github.io/breezylist/
   - Décidé : pas d'export / import JSON dans l'appli (sauvegardes à l'étape 11)
-- [ ] Étape 9 : Supabase (synchronisation, connexion, sécurité)
+- [x] Étape 9 : Supabase (synchronisation, connexion, sécurité)
   - [x] 9a : tables, règles de sécurité, rayons et produits de départ
   - [x] 9b : page de connexion
-  - [ ] 9c : données en ligne, synchronisation instantanée, mode hors ligne
+  - [x] 9c : données en ligne, synchronisation instantanée, mode hors ligne
 - [ ] Étape 10 : mise en service pour la famille
 - [ ] Étape 11 : sauvegardes automatiques + requête régulière contre la mise en pause de Supabase
 
@@ -92,14 +100,15 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
 3. Synchronisation instantanée entre les téléphones.
 4. Connexion par e-mail et mot de passe, comptes créés par moi dans Supabase, inscription fermée.
 5. Les 3 personnes peuvent tout modifier et supprimer. Mot de passe oublié : changé par moi dans Supabase, pas de lien dans l'appli.
-6. Conflit : la dernière modification gagne (`modifie_le`, heure du téléphone).
+6. Conflit : la dernière modification gagne (`modifie_le`, heure du téléphone). Exception : une suppression l'emporte toujours.
 
 ### Supabase
 
 - Projet : https://uemrgbushmatdinllddi.supabase.co
 - Un compte n'a accès aux données que s'il est aussi dans `prive.membres` (à ajouter par SQL).
-- Colonnes en `snake_case` (`rayon_id`), appli en `camelCase` (`rayonId`) : conversion dans `store.js`.
-- Toute nouvelle table : RLS, règle « Famille seulement », aucun droit pour `anon`.
+- Colonnes en `snake_case` (`rayon_id`), appli en `camelCase` (`rayonId`) : conversion dans `synchro.js`.
+- L'id d'une ligne de `liste` se déduit de la semaine et du produit (`idLigne`) : pas de doublon entre téléphones.
+- Toute nouvelle table : ajoutée à la publication `supabase_realtime`, RLS, règle « Famille seulement », aucun droit pour `anon`.
 
 Contraintes : région UE, RLS activé sur toutes les tables, seule la clé publique dans le code
 (jamais la clé secrète / `service_role`), et la liste doit rester utilisable sans réseau au magasin.

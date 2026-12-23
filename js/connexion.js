@@ -10,6 +10,8 @@ const CLE_CONNEXION = "breezylist-connexion";
 
 const clientSupabase = supabase.createClient(URL_SUPABASE, CLE_PUBLIQUE, {
   auth: { storageKey: CLE_CONNEXION, detectSessionInUrl: false },
+  // Réseau très faible (fond du magasin) : on abandonne après 15 s au lieu d'attendre sans fin
+  global: { fetch: (url, options) => fetch(url, { ...options, signal: options?.signal ?? AbortSignal.timeout(15000) }) },
 });
 
 const formConnexion = document.getElementById("form-connexion");
@@ -26,6 +28,7 @@ function estConnecte() {
 // ========== Passer de la page de connexion à l'appli, et inversement ==========
 
 function afficherConnexion() {
+  arreterSynchro(); // dans synchro.js
   document.querySelectorAll("dialog[open]").forEach((dialogue) => dialogue.close());
   document.body.classList.remove("connecte");
   document.body.classList.add("deconnecte");
@@ -36,7 +39,7 @@ function entrerDansAppli() {
   document.body.classList.remove("deconnecte");
   document.body.classList.add("connecte");
   formConnexion.reset();
-  masquerMotDePasse();
+  montrerMotDePasse(false);
   erreurConnexion.textContent = "";
   ouvrirAppli(); // dans app.js
 }
@@ -49,8 +52,9 @@ function demarrerConnexion() {
   else afficherConnexion();
 
   clientSupabase.auth.onAuthStateChange((evenement) => {
-    if (evenement === "SIGNED_IN") entrerDansAppli();
-    if (evenement === "SIGNED_OUT") afficherConnexion();
+    // setTimeout : Supabase interdit de lui faire une demande pendant qu'il nous prévient
+    if (evenement === "SIGNED_IN") setTimeout(entrerDansAppli);
+    if (evenement === "SIGNED_OUT") setTimeout(afficherConnexion);
   });
 }
 
@@ -82,23 +86,26 @@ formConnexion.addEventListener("submit", async (evenement) => {
 });
 
 // Voir le mot de passe : évite les fautes de frappe sur téléphone
-boutonVoir.addEventListener("click", () => {
-  const visible = champMotDePasse.type === "password";
+function montrerMotDePasse(visible) {
   champMotDePasse.type = visible ? "text" : "password";
-  boutonVoir.textContent = visible ? "Masquer" : "Voir";
-});
-
-function masquerMotDePasse() {
-  champMotDePasse.type = "password";
-  boutonVoir.textContent = "Voir";
+  boutonVoir.classList.toggle("visible", visible); // œil ou œil barré (voir style.css)
+  boutonVoir.setAttribute("aria-label", visible ? "Masquer le mot de passe" : "Voir le mot de passe");
 }
+
+boutonVoir.addEventListener("click", () => montrerMotDePasse(champMotDePasse.type === "password"));
 
 // ========== Se déconnecter ==========
 
 boutonDeconnexion.addEventListener("click", async () => {
-  const oui = await demander("Se déconnecter\u00a0?",
-    "Il faudra ton e-mail et ton mot de passe pour revenir.",
-    { oui: "Se déconnecter" });
+  boutonDeconnexion.disabled = true;
+  if (store.envois().length > 0) await synchroniser(); // dernière chance d'envoyer
+  boutonDeconnexion.disabled = false;
+
+  const perdus = store.envois().length > 0;
+  const oui = await demander("Se déconnecter\u00a0?", perdus
+    ? "⚠️ Des changements n'ont pas encore été envoyés, faute de réseau. Si tu te déconnectes maintenant, ils seront perdus."
+    : "Il faudra ton e-mail et ton mot de passe pour revenir.",
+    { oui: "Se déconnecter", danger: perdus });
   if (!oui) return;
 
   boutonDeconnexion.disabled = true;
@@ -108,5 +115,8 @@ boutonDeconnexion.addEventListener("click", async () => {
   // Sans réseau, Supabase renvoie une erreur mais oublie quand même la connexion :
   // on vérifie donc ce qui reste vraiment sur le téléphone
   if (localStorage.getItem(CLE_CONNEXION)) informer("Déconnexion impossible", "Réessaie dans un instant.");
-  else afficherConnexion();
+  else {
+    afficherConnexion();
+    store.oublier();
+  }
 });

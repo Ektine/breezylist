@@ -18,13 +18,18 @@
       <h1>BreezyList</h1>
       <p class="legende">Les menus et les courses de la famille</p>
       <form id="form-connexion">
-        <label>E-mail
-          <input name="email" type="email" autocomplete="username" required>
-        </label>
-        <label for="mot-de-passe">Mot de passe</label>
+        <!-- Pas de <label> : toucher le texte ne doit pas ouvrir le clavier, seulement toucher le champ -->
+        <p id="texte-email" class="etiquette">E-mail</p>
+        <input name="email" type="email" autocomplete="username" aria-labelledby="texte-email" required>
+        <p id="texte-mot-de-passe" class="etiquette">Mot de passe</p>
         <div class="champ-mot-de-passe">
-          <input id="mot-de-passe" name="motDePasse" type="password" autocomplete="current-password" required>
-          <button type="button" id="btn-voir-mot-de-passe" class="btn-secondaire">Voir</button>
+          <input id="mot-de-passe" name="motDePasse" type="password" autocomplete="current-password" aria-labelledby="texte-mot-de-passe" required>
+          <button type="button" id="btn-voir-mot-de-passe" aria-label="Voir le mot de passe">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+              <path class="barre-oeil" d="M4 4l16 16"/>
+            </svg>
+          </button>
         </div>
         <p id="erreur-connexion" role="alert"></p>
         <button type="submit" id="btn-connexion" class="btn-principal">Se connecter</button>
@@ -37,7 +42,11 @@
       <button type="button" id="btn-deconnexion" aria-label="Se déconnecter">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
       </button>
+      <p id="hors-ligne" role="status" hidden>Hors ligne : tes changements seront envoyés plus tard</p>
     </header>
+
+    <!-- Seulement à la toute première ouverture, le temps de recevoir les données -->
+    <p id="chargement" class="vide">Chargement…</p>
 
     <!-- Les 4 pages : une seule est visible à la fois -->
     <main>
@@ -255,8 +264,8 @@
     <script src="js/outils.js"></script>
     <script src="js/fenetres.js"></script>
     <script src="js/connexion.js"></script>
-    <script src="js/donnees-initiales.js"></script>
     <script src="js/store.js"></script>
+    <script src="js/synchro.js"></script>
     <script src="js/produits.js"></script>
     <script src="js/recettes.js"></script>
     <script src="js/planning.js"></script>
