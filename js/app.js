@@ -29,15 +29,19 @@ onglets.forEach((onglet) => {
 // Quand on revient sur l'appli (téléphone rallumé, autre appli fermée), on rafraîchit la page.
 // Sauf si une fenêtre est ouverte, pour ne pas changer de semaine en pleine saisie
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible" || document.querySelector("dialog[open]")) return;
+  if (!estConnecte() || document.visibilityState !== "visible" || document.querySelector("dialog[open]")) return;
   afficherPage(document.querySelector(".page.active").id);
 });
 
-// Au démarrage, on rouvre le dernier onglet utilisé (ou le planning par défaut)
-afficherPage(localStorage.getItem("ongletActif") || "planning");
+// Appelé par connexion.js dès que quelqu'un est connecté
+function ouvrirAppli() {
+  // On rouvre le dernier onglet utilisé (ou le planning par défaut)
+  afficherPage(localStorage.getItem("ongletActif") || "planning");
+  initialiserProduits();
+  initialiserRecettes();
+}
 
-initialiserProduits();
-initialiserRecettes();
+demarrerConnexion();
 
 // Installe le service worker, qui permet d'ouvrir l'appli sans réseau (voir sw.js)
 if ("serviceWorker" in navigator) {

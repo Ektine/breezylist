@@ -18,7 +18,7 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 - HTML / CSS / JavaScript simples : pas de framework, pas de npm, pas d'étape de build.
 - Test en local : extension Live Server de VS Code. Hébergement prévu : GitHub Pages (dépôt public).
 - Scripts classiques (pas de modules) : l'ordre dans `index.html` compte.
-  `outils` → `fenetres` → `donnees-initiales` → `store` → `produits` → `recettes` → `planning` → `liste` → `app`
+  `lib/supabase` → `outils` → `fenetres` → `connexion` → `donnees-initiales` → `store` → `produits` → `recettes` → `planning` → `liste` → `app`
 
 | Fichier | Rôle |
 |---|---|
@@ -26,6 +26,8 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 | `js/donnees-initiales.js` | Rayons et produits du premier lancement |
 | `js/outils.js` | Texte, dates ISO, pluriel des unités |
 | `js/fenetres.js` | Fenêtres : ouverture, fermeture, `demander()` et `informer()` (jamais `confirm` ni `alert`) |
+| `js/connexion.js` | Accès à Supabase (`clientSupabase`), page de connexion, déconnexion. Appelle `ouvrirAppli()` |
+| `lib/supabase.js` | Bibliothèque officielle supabase-js 2.121.0, copiée ici pour marcher hors ligne. Ne pas modifier |
 | `js/produits.js`, `recettes.js`, `planning.js`, `liste.js` | Une page chacun |
 | `js/app.js` | Onglets, démarrage, service worker |
 | `sw.js` | Hors ligne. Tout nouveau fichier doit être ajouté à `FICHIERS`. Augmenter `VERSION` avant chaque `git push`, sinon les téléphones gardent l'ancienne version |
@@ -75,7 +77,7 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
   - Décidé : pas d'export / import JSON dans l'appli (sauvegardes à l'étape 11)
 - [ ] Étape 9 : Supabase (synchronisation, connexion, sécurité)
   - [x] 9a : tables, règles de sécurité, rayons et produits de départ
-  - [ ] 9b : page de connexion
+  - [x] 9b : page de connexion
   - [ ] 9c : données en ligne, synchronisation instantanée, mode hors ligne
 - [ ] Étape 10 : mise en service pour la famille
 - [ ] Étape 11 : sauvegardes automatiques + requête régulière contre la mise en pause de Supabase
@@ -89,7 +91,7 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
    Les imports en masse se font par SQL via Claude Code, après la 9c et avant l'étape 10.
 3. Synchronisation instantanée entre les téléphones.
 4. Connexion par e-mail et mot de passe, comptes créés par moi dans Supabase, inscription fermée.
-5. Les 3 personnes peuvent tout modifier et supprimer.
+5. Les 3 personnes peuvent tout modifier et supprimer. Mot de passe oublié : changé par moi dans Supabase, pas de lien dans l'appli.
 6. Conflit : la dernière modification gagne (`modifie_le`, heure du téléphone).
 
 ### Supabase

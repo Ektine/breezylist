@@ -12,9 +12,31 @@
   </head>
   <body>
 
+    <!-- Page de connexion : visible seulement si personne n'est connecté (voir js/connexion.js) -->
+    <section id="page-connexion">
+      <img src="icons/icon-192.png" alt="" width="96" height="96">
+      <h1>BreezyList</h1>
+      <p class="legende">Les menus et les courses de la famille</p>
+      <form id="form-connexion">
+        <label>E-mail
+          <input name="email" type="email" autocomplete="username" required>
+        </label>
+        <label for="mot-de-passe">Mot de passe</label>
+        <div class="champ-mot-de-passe">
+          <input id="mot-de-passe" name="motDePasse" type="password" autocomplete="current-password" required>
+          <button type="button" id="btn-voir-mot-de-passe" class="btn-secondaire">Voir</button>
+        </div>
+        <p id="erreur-connexion" role="alert"></p>
+        <button type="submit" id="btn-connexion" class="btn-principal">Se connecter</button>
+      </form>
+    </section>
+
     <!-- Bandeau du haut -->
     <header class="entete">
       <h1 id="titre-page">Planning de la semaine</h1>
+      <button type="button" id="btn-deconnexion" aria-label="Se déconnecter">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
     </header>
 
     <!-- Les 4 pages : une seule est visible à la fois -->
@@ -229,8 +251,10 @@
       <button class="onglet" data-page="produits"><span class="icone">🥕</span>Produits</button>
     </nav>
 
+    <script src="lib/supabase.js"></script>
     <script src="js/outils.js"></script>
     <script src="js/fenetres.js"></script>
+    <script src="js/connexion.js"></script>
     <script src="js/donnees-initiales.js"></script>
     <script src="js/store.js"></script>
     <script src="js/produits.js"></script>

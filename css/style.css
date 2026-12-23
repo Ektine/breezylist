@@ -35,8 +35,38 @@ body {
   /* env(…) = place prise par le téléphone : caméra, barre de gestes… (0 s'il n'y en a pas) */
   padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 .entete h1 { font-size: 1.3rem; }
+/* Marges négatives : zone facile à toucher sans agrandir le bandeau */
+#btn-deconnexion {
+  width: 44px; height: 44px; margin: -10px -10px -10px 0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: none; color: var(--blanc); opacity: 0.75; cursor: pointer;
+}
+
+/* ---------- Connexion ---------- */
+/* Tant qu'on ne sait pas si quelqu'un est connecté, on n'affiche ni l'appli ni ce formulaire */
+body:not(.connecte) > :is(header, main, nav) { display: none; }
+body:not(.deconnecte) > #page-connexion { display: none; }
+
+#page-connexion {
+  max-width: 400px; margin: 0 auto; text-align: center;
+  padding: calc(10vh + env(safe-area-inset-top)) 24px 24px;
+}
+#page-connexion h1 { margin: 8px 0 4px; font-size: 1.6rem; color: var(--vert-fonce); }
+#form-connexion { margin-top: 24px; text-align: left; }
+#form-connexion label { display: block; font-size: 0.9rem; font-weight: 600; }
+#form-connexion input {
+  display: block; width: 100%; margin: 4px 0 14px; padding: 12px; font-size: 1rem;
+  background: var(--blanc); color: var(--texte); border: 1px solid #D1D5DB; border-radius: 10px;
+}
+.champ-mot-de-passe { display: flex; gap: 8px; margin: 4px 0 14px; }
+#form-connexion .champ-mot-de-passe input { flex: 1; min-width: 0; margin: 0; }
+#erreur-connexion { color: #DC2626; font-size: 0.9rem; }
+#erreur-connexion:not(:empty) { margin-bottom: 12px; }
+#btn-connexion { width: 100%; padding: 14px; }
+#btn-connexion:disabled { opacity: 0.6; }
 
 main { padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); max-width: 600px; margin: 0 auto; }
 
