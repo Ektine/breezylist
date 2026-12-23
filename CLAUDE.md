@@ -29,6 +29,7 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 | `js/produits.js`, `recettes.js`, `planning.js`, `liste.js` | Une page chacun |
 | `js/app.js` | Onglets, démarrage, service worker |
 | `sw.js` | Hors ligne. Tout nouveau fichier doit être ajouté à `FICHIERS`. Augmenter `VERSION` avant chaque `git push`, sinon les téléphones gardent l'ancienne version |
+| `supabase/*.sql` | Copie du SQL exécuté dans Supabase (tables, sécurité, données de départ). À tenir à jour à chaque changement |
 | `manifest.webmanifest` | Nom, couleurs et icônes de l'appli installée |
 
 Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé aux petites touches
@@ -71,8 +72,11 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
 - [x] Étapes 0 à 7 : environnement, besoins, modèle, squelette, produits, recettes, planning, liste
 - [x] Corrections après l'étape 7, logo définitif (`icons/`)
 - [x] Étape 8 : PWA, pluriel des unités, en ligne sur https://ektine.github.io/breezylist/
-  - Décidé : pas d'export / import JSON dans l'appli (import unique à l'étape 9, sauvegardes à l'étape 11)
+  - Décidé : pas d'export / import JSON dans l'appli (sauvegardes à l'étape 11)
 - [ ] Étape 9 : Supabase (synchronisation, connexion, sécurité)
+  - [x] 9a : tables, règles de sécurité, rayons et produits de départ
+  - [ ] 9b : page de connexion
+  - [ ] 9c : données en ligne, synchronisation instantanée, mode hors ligne
 - [ ] Étape 10 : mise en service pour la famille
 - [ ] Étape 11 : sauvegardes automatiques + requête régulière contre la mise en pause de Supabase
 
@@ -81,8 +85,19 @@ Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé 
 ### Étape 9 : décisions
 
 1. Un compte par personne, données communes à toute la famille.
-2. La sauvegarde JSON est importée une seule fois, sans bouton dans l'appli.
+2. Pas d'import des anciennes données (c'étaient des tests) : on part de la liste d'origine.
+   Les imports en masse se font par SQL via Claude Code, après la 9c et avant l'étape 10.
 3. Synchronisation instantanée entre les téléphones.
+4. Connexion par e-mail et mot de passe, comptes créés par moi dans Supabase, inscription fermée.
+5. Les 3 personnes peuvent tout modifier et supprimer.
+6. Conflit : la dernière modification gagne (`modifie_le`, heure du téléphone).
+
+### Supabase
+
+- Projet : https://uemrgbushmatdinllddi.supabase.co
+- Un compte n'a accès aux données que s'il est aussi dans `prive.membres` (à ajouter par SQL).
+- Colonnes en `snake_case` (`rayon_id`), appli en `camelCase` (`rayonId`) : conversion dans `store.js`.
+- Toute nouvelle table : RLS, règle « Famille seulement », aucun droit pour `anon`.
 
 Contraintes : région UE, RLS activé sur toutes les tables, seule la clé publique dans le code
 (jamais la clé secrète / `service_role`), et la liste doit rester utilisable sans réseau au magasin.
