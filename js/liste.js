@@ -7,6 +7,7 @@ let rayonsListe = [];
 let articles = [];      // ce qu'on affiche : calcul + ajouts manuels
 let aVerifier = [];     // produits 🏠 utilisés par les recettes de la semaine
 let articleEnCours = null;
+let idsChariot = [];    // produits dans le chariot au dernier affichage
 
 const dialogueArticle = document.getElementById("dialogue-article");
 const rechercheListe = document.getElementById("recherche-liste");
@@ -165,7 +166,13 @@ function afficherListe() {
 
   // 2. Le chariot (articles cochés)
   const dansLeChariot = articles.filter((a) => a.coche);
-  document.getElementById("chariot").hidden = dansLeChariot.length === 0;
+  const chariot = document.getElementById("chariot");
+  chariot.hidden = dansLeChariot.length === 0;
+  // Un article vient d'y entrer (coché ici ou sur un autre téléphone) : le chariot se replie.
+  // En décocher un ne le replie pas, pour pouvoir en décocher plusieurs à la suite
+  const nouvelArticle = dansLeChariot.some((a) => !idsChariot.includes(a.produit.id));
+  if (nouvelArticle || chariot.hidden) chariot.open = false;
+  idsChariot = dansLeChariot.map((a) => a.produit.id);
   document.getElementById("titre-chariot").textContent = `🧺 Dans le chariot (${dansLeChariot.length})`;
   document.getElementById("articles-chariot").innerHTML = dansLeChariot.map(ligneArticle).join("");
 
