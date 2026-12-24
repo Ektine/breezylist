@@ -115,7 +115,8 @@ const parNom = (a, b) => a.nom.localeCompare(b.nom, "fr");
 
 const store = {
   UNITES: ["g", "kg", "ml", "cl", "L", "pièce", "tranche", "c. à soupe",
-           "c. à café", "sachet", "paquet", "boîte", "botte", "pot"],
+           "c. à café", "sachet", "paquet", "pack", "boîte", "barquette", "brique",
+           "bouteille", "pot", "tube", "botte"],
 
   CATEGORIES: ["Entrée", "Plat", "Dessert", "Rapide", "Végétarien", "Viande",
                "Poisson", "Pâtes", "Gratin", "Soupe", "Salade", "Wraps/Fajitas",

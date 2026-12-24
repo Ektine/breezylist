@@ -14,7 +14,8 @@ function echapper(texte) {
 
 // ---------- Unités ----------
 // Les unités qui se comptent : arrondies au-dessus dans la liste, et accordées au pluriel
-const UNITES_ENTIERES = ["pièce", "tranche", "sachet", "paquet", "boîte", "botte", "pot"];
+const UNITES_ENTIERES = ["pièce", "tranche", "sachet", "paquet", "pack", "boîte", "barquette", "brique",
+                         "bouteille", "pot", "tube", "botte"];
 
 // "pièce" devient "pièces" à partir de 2 (en français, 1,5 reste au singulier).
 // Les autres unités (g, kg, c. à soupe…) ne changent jamais
