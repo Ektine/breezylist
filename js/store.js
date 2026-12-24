@@ -13,7 +13,7 @@ const CLE_ENVOIS = "breezylist-envois";
 // Les champs de chaque table (en plus de l'id), avec leur valeur par défaut
 const MODELES = {
   rayons: { nom: "", parent: null, ordre: 0 },
-  produits: { nom: "", rayonId: null, unite: "", marque: "", achat: "recette" },
+  produits: { nom: "", rayonId: null, unite: "", marque: "", achat: "recette", favori: false },
   recettes: { nom: "", portions: 3, categories: [], notes: "", ingredients: [] },
   planning: { date: null, repas: "midi", personnes: 3, recetteId: null, restesDe: null },
   liste: { semaine: null, produitId: null, manuel: false, quantiteManuelle: null, marque: null,
@@ -25,7 +25,13 @@ const TABLES = Object.keys(MODELES);
 
 function lireCopie() {
   const brut = localStorage.getItem(CLE_COPIE);
-  return brut ? JSON.parse(brut) : Object.fromEntries(TABLES.map((table) => [table, []]));
+  if (!brut) return Object.fromEntries(TABLES.map((table) => [table, []]));
+  const donnees = JSON.parse(brut);
+  // Jusqu'à la v4 de l'appli, les favoris étaient des « achats réguliers »
+  for (const produit of donnees.produits) {
+    if (produit.achat === "regulier") Object.assign(produit, { achat: "recette", favori: true });
+  }
+  return donnees;
 }
 
 function ecrireCopie(donnees) {

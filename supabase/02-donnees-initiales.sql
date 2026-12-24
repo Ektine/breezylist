@@ -74,3 +74,6 @@ insert into public.produits (nom, rayon_id, unite, achat) values
   ('Crème fraîche', 'laitiers', 'cl', 'recette'),
   ('Yaourt nature', 'laitiers', 'pièce', 'regulier'),
   ('Petits pois', 'surgeles', 'g', 'recette');
+
+-- Les anciens « achats réguliers » sont devenus des favoris
+update public.produits set achat = 'recette', favori = true, modifie_le = now() where achat = 'regulier';

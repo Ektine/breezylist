@@ -62,7 +62,7 @@ function construireArticles(besoins) {
     const besoin = besoins.get(produitId);
     const ligne = lignesListe.find((l) => l.produitId === produitId);
 
-    // 🏠 Au placard et pas ajouté à la main → section "À vérifier"
+    // 🏠 Toujours en stock et pas ajouté à la main → section "À vérifier"
     if (produit.achat === "placard" && !ligne?.manuel) {
       aVerifier.push({ produit, recettes: [...besoin.recettes] });
       continue;
@@ -130,9 +130,10 @@ function ligneArticle(article) {
 }
 
 function afficherAjoutsRapides() {
-  const dejaDansLaListe = articles.map((a) => a.produit.id);
-  const reguliers = produitsListe.filter((p) => p.achat === "regulier" && !dejaDansLaListe.includes(p.id));
-  document.getElementById("ajouts-rapides").innerHTML = reguliers
+  // Un favori « à vérifier » a déjà son bouton « ＋ À acheter » : on ne le montre pas deux fois
+  const dejaVisibles = [...articles, ...aVerifier].map((a) => a.produit.id);
+  const favoris = produitsListe.filter((p) => p.favori && !dejaVisibles.includes(p.id));
+  document.getElementById("ajouts-rapides").innerHTML = favoris
     .map((p) => `<button class="puce" data-produit="${p.id}">＋ ${echapper(p.nom)}</button>`)
     .join("");
 }
@@ -176,9 +177,9 @@ function afficherListe() {
   document.getElementById("titre-chariot").textContent = `🧺 Dans le chariot (${dansLeChariot.length})`;
   document.getElementById("articles-chariot").innerHTML = dansLeChariot.map(ligneArticle).join("");
 
-  // 3. À vérifier dans le placard
+  // 3. À vérifier à la maison
   document.getElementById("placard").hidden = aVerifier.length === 0;
-  document.getElementById("titre-placard").textContent = `🏠 À vérifier dans le placard (${aVerifier.length})`;
+  document.getElementById("titre-placard").textContent = `🏠 À vérifier à la maison (${aVerifier.length})`;
   document.getElementById("articles-placard").innerHTML = aVerifier.map((v) => `
     <div class="article">
       <span class="texte-article">
@@ -300,7 +301,7 @@ suggestionsListe.addEventListener("click", (evenement) => {
   }
 });
 
-// Pastilles ⭐ et boutons "＋ À acheter" du placard
+// Pastilles ⭐ et boutons "＋ À acheter" de « À vérifier »
 for (const id of ["ajouts-rapides", "articles-placard"]) {
   document.getElementById(id).addEventListener("click", (evenement) => {
     const bouton = evenement.target.closest("[data-produit]");

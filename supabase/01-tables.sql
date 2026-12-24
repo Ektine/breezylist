@@ -49,7 +49,8 @@ create table public.produits (
   unite text not null,
   marque text not null default '',
   achat text not null default 'recette'
-    check (achat in ('recette', 'regulier', 'placard')),
+    check (achat in ('recette', 'regulier', 'placard')), -- 'regulier' : ancien, remplacé par favori
+  favori boolean not null default false, -- pastille d'ajout rapide sur la liste
   modifie_le timestamptz not null default now()
 );
 

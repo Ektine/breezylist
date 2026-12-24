@@ -4,7 +4,7 @@
   --vert: #047857;
   --vert-fonce: #065F46;
   --vert-clair: #ECFDF5;
-  /* Orange de la carotte : petites touches (aujourd'hui, restes, suggestion 🎲) */
+  /* Orange de la carotte : petites touches (aujourd'hui, restes, suggestion 🎲, favoris ★) */
   --orange: #F97316;
   --orange-fonce: #C2410C;
   --orange-clair: #FFF7ED;
@@ -147,13 +147,20 @@ button { font-family: inherit; }
 .sous-rayon { margin: 12px 0 6px; font-size: 0.9rem; color: var(--gris); }
 
 .ligne-produit {
-  width: 100%; display: flex; justify-content: space-between; align-items: center;
-  text-align: left; background: var(--blanc); color: var(--texte);
-  border: 1px solid #E5E7EB; border-radius: 10px;
-  padding: 12px; margin-bottom: 6px; font-size: 1rem; cursor: pointer;
+  display: flex; margin-bottom: 6px;
+  background: var(--blanc); border: 1px solid #E5E7EB; border-radius: 10px;
 }
+.fiche-produit {
+  flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 12px 0 12px 12px; text-align: left; font-size: 1rem;
+  background: none; border: none; color: var(--texte); cursor: pointer;
+}
+.btn-favori {
+  width: 48px; flex-shrink: 0; font-size: 1.4rem; line-height: 1;
+  background: none; border: none; color: #9CA3AF; cursor: pointer;
+}
+.btn-favori[aria-pressed="true"] { color: var(--orange); }
 .ligne-produit small { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--gris); }
-.badges { font-size: 1.1rem; }
 
 /* ---------- Fenêtre de formulaire ---------- */
 /* Un panneau collé en bas de l'écran : les boutons sont près du pouce */

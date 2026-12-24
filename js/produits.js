@@ -61,12 +61,14 @@ function afficherChoixRayons() {
 // Le HTML d'une ligne de produit
 function ligneProduit(produit) {
   const details = [produit.unite, produit.marque].filter(Boolean).map(echapper).join(" · ");
-  const badges = { recette: "", regulier: "⭐", placard: "🏠" }[produit.achat];
   return `
-    <button class="ligne-produit" data-id="${produit.id}">
-      <span><strong>${echapper(produit.nom)}</strong><small>${details}</small></span>
-      <span class="badges">${badges}</span>
-    </button>`;
+    <div class="ligne-produit" data-id="${produit.id}">
+      <button class="fiche-produit">
+        <span><strong>${echapper(produit.nom)}</strong><small>${details}</small></span>
+        <span>${produit.achat === "placard" ? "🏠" : ""}</span>
+      </button>
+      <button class="btn-favori" aria-label="Favori : ${echapper(produit.nom)}" aria-pressed="${Boolean(produit.favori)}">${produit.favori ? "★" : "☆"}</button>
+    </div>`;
 }
 
 // Affiche les produits regroupés par rayon (et sous-rayon), filtrés par la recherche
@@ -114,6 +116,7 @@ function ouvrirFormulaire(produit, nomPropose = "", quandEnregistre = null) {
     champs.unite.value = produit.unite;
     champs.marque.value = produit.marque;
     champs.achat.value = produit.achat;
+    champs.favori.checked = produit.favori;
   } else {
     champs.nom.value = nomPropose;
     choisirRayon(sectionsDuRayon(rayons[0])[0].id);
@@ -145,9 +148,14 @@ document.getElementById("choix-rayons").addEventListener("click", (evenement) =>
 });
 
 // Un seul écouteur pour toute la liste : on regarde quelle ligne a été touchée
-document.getElementById("liste-produits").addEventListener("click", (evenement) => {
-  const ligne = evenement.target.closest(".ligne-produit");
-  if (ligne) ouvrirFormulaire(produits.find((p) => p.id === ligne.dataset.id));
+document.getElementById("liste-produits").addEventListener("click", async (evenement) => {
+  const bouton = evenement.target.closest("button");
+  if (!bouton) return;
+  const produit = produits.find((p) => p.id === bouton.closest(".ligne-produit").dataset.id);
+  if (!bouton.classList.contains("btn-favori")) return ouvrirFormulaire(produit);
+  // ☆ / ★ : change le favori sans ouvrir la fiche
+  await store.enregistrerProduit({ ...produit, favori: !produit.favori });
+  await rechargerProduits();
 });
 
 formProduit.addEventListener("submit", async (evenement) => {
@@ -173,6 +181,7 @@ formProduit.addEventListener("submit", async (evenement) => {
     unite: champs.unite.value,
     marque: champs.marque.value.trim(),
     achat: champs.achat.value,
+    favori: champs.favori.checked,
   });
   dialogueProduit.close();
   await rechargerProduits();

@@ -35,7 +35,7 @@ Utilisateurs : 3 personnes, toutes sur Android, peu techniques. L'interface doit
 | `manifest.webmanifest` | Nom, couleurs et icônes de l'appli installée |
 
 Couleurs (dans `:root` de `style.css`) : vert du logo partout, orange réservé aux petites touches
-(aujourd'hui, restes, suggestion 🎲).
+(aujourd'hui, restes, suggestion 🎲, favoris ★).
 
 ## Données
 
@@ -45,7 +45,7 @@ pas encore envoyées), `breezylist-connexion` (session). `breezylist-donnees` = 
 
 
 - `rayons` : id, nom, parent (sous-rayon) ou null, ordre
-- `produits` : id, nom, rayonId, unite, marque (facultative), achat
+- `produits` : id, nom, rayonId, unite, marque (facultative), achat, favori
 - `recettes` : id, nom, portions, categories[], notes, ingredients[{ produitId, quantite }]
 - `planning` : id, date (AAAA-MM-JJ), repas (midi/soir), personnes, recetteId, restesDe
 - `liste` : id, semaine, produitId, manuel, quantiteManuelle, marque, coche,
@@ -59,8 +59,10 @@ pas encore envoyées), `breezylist-connexion` (session). `breezylist-donnees` = 
 - Un repas « restes » a `recetteId: null` et `restesDe` = id du repas d'origine. Il n'ajoute rien lui-même.
 - Une seule unité par produit, donc aucune conversion.
 - Les unités entières (pièce, boîte, paquet…) sont arrondies au-dessus.
-- `achat` : `recette` (selon les plats), `regulier` (+ pastille d'ajout rapide),
-  `placard` (jamais ajouté seul, affiché dans « À vérifier dans le placard »).
+- `achat` : `recette` (« Selon les besoins ») ou `placard` (« Toujours en stock » : jamais ajouté seul,
+  affiché dans « À vérifier à la maison »).
+- `favori` (indépendant de `achat`) : pastille d'ajout rapide sur la liste, sauf si le produit est déjà
+  dans la liste ou dans « À vérifier ».
 - La marque du produit n'est qu'une suggestion, modifiable sur chaque ligne de la liste.
 - Si le besoin d'un article coché augmente, il revient à acheter avec seulement le manque (« Déjà pris : … »).
 - « Courses terminées » coche tout, après un message d'avertissement. Rien n'est supprimé.
